@@ -84,6 +84,7 @@ def audit(url, progress=None):
                     "round": round_name,
                     "passed": bool(passed),
                     "evidence": str(evidence)[:160],
+                    "status": "complete",
                 }
             )
 
@@ -232,6 +233,16 @@ def audit(url, progress=None):
             }
         )
     psi = get_psi(final)
+    if progress:
+        progress(
+            {
+                "check": "PageSpeed complete",
+                "round": "Performance",
+                "status": "complete",
+                "passed": True,
+                "evidence": "PSI response received",
+            }
+        )
     rounds, score = score_findings(findings, psi)
     return {
         "url": url,
