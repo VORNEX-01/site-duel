@@ -21,14 +21,14 @@ Repository: https://github.com/VORNEX-01/site-duel
 Branch: main
 Root directory: backend
 Runtime: Python 3.12.10
-Build command:
-pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput
-Start command:
-gunicorn config.wsgi:application --workers 2 --threads 4 --timeout 120 --keep-alive 75
+Build/install command (Nixpacks):
+pip install -r requirements.txt
+Start command (migrate, idempotent real showcase seed, collectstatic, and Gunicorn boot-recovery hook):
+python manage.py migrate && python manage.py seed_demo && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --config config/gunicorn.conf.py --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --keep-alive 75
 Health check path: /health/
 Production environment variables:
 DEBUG=false
-SECRET_KEY=Pdl4N0fojW2nVXi_pcOvi1damlheNVGKNNQu_l70imBq3pnlRE8DLQtpox78Ydlw0VUAygzSuLEZq7eYv5-N9w
+SECRET_KEY=<SET THE PRIVATE GENERATED KEY FROM THE RELEASE HANDOFF; NEVER COMMIT IT>
 ALLOWED_HOSTS=site-duel.ethiodeploy.xyz,.ethiodeploy.internal
 DATABASE_URL=<Neon pooled PostgreSQL URL from section 1>
 CORS_ALLOWED_ORIGINS=https://site-duel.pages.dev
@@ -50,5 +50,5 @@ VITE_API_URL=https://site-duel.ethiodeploy.xyz
 
 4) DEPLOY CHECKS
 After deploying backend, confirm https://site-duel.ethiodeploy.xyz/health/ returns HTTP 200.
-After deploying frontend, open https://site-duel.pages.dev and submit a real duel; verify POST /api/duels/ returns HTTP 200 and UI renders two score tiles and five round rows.
+After deploying frontend/backend, open https://site-duel.pages.dev and submit a duel; POST /api/jobs/ should return 202, the job status should reach complete, and the UI should render two score tiles plus five round rows. Confirm SSE events and polling fallback both deliver real check progress.
 Never commit .env, database credentials, API keys, or SECRET_KEY values.

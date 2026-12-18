@@ -1,0 +1,102 @@
+{
+  "health": 200,
+  "jobHttp": 202,
+  "slug": "jrczW0FlQ4",
+  "winner": "RIVAL",
+  "scores": {
+    "you": 30,
+    "rival": 55
+  },
+  "rounds": {
+    "you": [
+      35,
+      48,
+      29,
+      36,
+      0
+    ],
+    "rival": [
+      53,
+      48,
+      40,
+      36,
+      100
+    ]
+  },
+  "progressEvents": 46,
+  "exports": {
+    "og.png": {
+      "status": 200,
+      "type": "image/png"
+    },
+    "report.pdf": {
+      "status": 200,
+      "type": "application/pdf"
+    },
+    "badge.svg": {
+      "status": 200,
+      "type": "image/svg+xml"
+    }
+  },
+  "bgChecks": [
+    {
+      "selector": ".cost-intro h2",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(18, 18, 18)"
+    },
+    {
+      "selector": ".meter-output strong",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(128, 86, 9)"
+    },
+    {
+      "selector": ".round-card h3",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(18, 18, 18)"
+    },
+    {
+      "selector": ".round-pin > strong",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(18, 18, 18)"
+    }
+  ],
+  "darkBgChecks": [
+    {
+      "selector": ".cost-intro h2",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(236, 232, 223)"
+    },
+    {
+      "selector": ".meter-output strong",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(226, 187, 89)"
+    },
+    {
+      "selector": ".round-card h3",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(236, 232, 223)"
+    },
+    {
+      "selector": ".round-pin > strong",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(236, 232, 223)"
+    }
+  ],
+  "cors": {
+    "status": 200,
+    "allowOrigin": "*"
+  },
+  "apiRequests": [
+    "http://127.0.0.1:8000/health/",
+    "http://127.0.0.1:8000/health/",
+    "http://127.0.0.1:8000/api/jobs/",
+    "http://127.0.0.1:8000/api/jobs/b58dd96d-d516-4f15-94af-00c2a0707b4a/events/",
+    "http://127.0.0.1:8000/api/jobs/b58dd96d-d516-4f15-94af-00c2a0707b4a/",
+    "http://127.0.0.1:8000/api/jobs/b58dd96d-d516-4f15-94af-00c2a0707b4a/",
+    "http://127.0.0.1:8000/api/jobs/b58dd96d-d516-4f15-94af-00c2a0707b4a/",
+    "http://127.0.0.1:8000/health/",
+    "http://127.0.0.1:8000/health/"
+  ],
+  "reducedMotionSvgFallback": true,
+  "consoleErrors": []
+}

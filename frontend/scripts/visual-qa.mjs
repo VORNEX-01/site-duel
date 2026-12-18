@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-const baseUrl = process.env.SITE_DUEL_QA_URL || 'http://127.0.0.1:4173'
+const baseUrl = process.env.SITE_DUEL_QA_URL || 'https://site-duel.pages.dev'
 const output = path.resolve(process.cwd(), '..', 'docs', 'screenshots')
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({
@@ -120,7 +120,7 @@ try {
   for (const width of [375,768,1440]) {
     const page = await browser.newPage({ viewport: { width, height: 980 }, deviceScaleFactor: 1 })
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 })
-    await page.waitForSelector('.arena-svg', { timeout: 15000 })
+    await page.waitForSelector('.arena-svg, .arena-3d canvas', { timeout: 15000 })
     await page.waitForFunction(
       () => document.querySelectorAll('.showcase-card').length >= 3
         && document.querySelectorAll('.ticker-item').length >= 6,
@@ -134,7 +134,7 @@ try {
       documentHeight: document.documentElement.scrollHeight,
       horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
       hero: Math.round(document.querySelector('.hero').getBoundingClientRect().height),
-      arena: Math.round(document.querySelector('.arena-shell').getBoundingClientRect().width),
+      arena: Math.round(document.querySelector('.arena-3d, .arena-shell').getBoundingClientRect().width),
       roundGrid: Math.round(document.querySelector('.round-section').getBoundingClientRect().width),
       publicTickerItems: document.querySelectorAll('.ticker-item').length,
       showcaseCards: document.querySelectorAll('.showcase-card').length,
@@ -142,13 +142,14 @@ try {
       impactPlotPoints: document.querySelectorAll('.plot-point').length,
     }))
     await page.screenshot({ path: path.join(output, 'landing-' + width + '.png'), fullPage: true, animations: 'disabled' })
+    if (width === 375) await page.locator('.arena-svg').screenshot({ path: path.join(output, 'mobile-2d-arena.png') })
     results.viewports.push(dimensions)
     await page.close()
   }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 980 } })
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 })
-  await page.waitForSelector('.arena-svg')
+  await page.waitForSelector('.arena-svg, .arena-3d canvas')
   await page.waitForTimeout(700)
   results.contrast.light = await auditContrast(page, 'light')
   results.contrast.dark = await auditContrast(page, 'dark')

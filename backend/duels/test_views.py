@@ -68,3 +68,83 @@ def test_duplicate_urls_are_audited_as_submitted_contract():
     assert response.status_code == 200
     assert response.data["winner"] == "DRAW"
     create.assert_called_once()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_job_pipeline_persists_real_check_progress_and_completed_payload():
+    from duels.models import AuditJob, Duel
+    from duels.jobs import run_job
+    job=AuditJob.objects.create(status='queued',payload={})
+    def fake_audit(url, progress):
+        progress({'check':'TLS handshake','round':'Security','passed':True,'evidence':'https'})
+        progress({'check':'H1 structure','round':'SEO','passed':False,'evidence':'missing'})
+        return audit_payload(url, 80 if 'one' in url else 70)
+    with patch('duels.services.jobs.runner.audit',side_effect=fake_audit):
+        run_job(str(job.pk),{'you':'https://one.example','rival':'https://two.example'})
+    job.refresh_from_db()
+    assert job.status=='complete', job.error
+    assert job.payload['winner']=='YOU'
+    assert len(job.progress)==4
+    assert all(item['status']=='complete' for item in job.progress)
+    assert Duel.objects.filter(slug=job.payload['slug']).exists()
+
+
+def test_job_pipeline_persists_failed_state(db):
+    from duels.models import AuditJob
+    from duels.jobs import run_job
+    job=AuditJob.objects.create(status='queued',payload={})
+    with patch('duels.services.jobs.runner.audit',side_effect=RuntimeError('mock network failure')):
+        run_job(str(job.pk),{'you':'https://one.example','rival':'https://two.example'})
+    job.refresh_from_db()
+    assert job.status=='failed'
+    assert 'mock network failure' in job.error
+
+
+def test_job_creation_and_status_api_contract(db):
+    from duels.models import AuditJob
+    client=APIClient()
+    with patch('duels.views.start_job') as start:
+        response=client.post('/api/jobs/',{'you':'https://one.example','rival':'https://two.example'},format='json')
+    assert response.status_code==202
+    assert set(response.data)>={'id','status','events_url','poll_url'}
+    start.assert_called_once()
+    job=AuditJob.objects.get(pk=response.data['id'])
+    status_response=client.get('/api/jobs/'+str(job.pk)+'/')
+    assert status_response.status_code==200
+    assert status_response.data['status']=='queued'
+    assert status_response.data['progress']==[]
+
+
+def test_unknown_route_returns_json_not_html():
+    response=APIClient().get('/not-a-real-route/')
+    assert response.status_code==404
+    assert response['Content-Type'].startswith('application/json')
+    assert response.json()['detail']=='Route not found.'
+
+
+def test_result_share_page_has_server_rendered_open_graph_and_twitter_meta(db):
+    from duels.models import Duel
+    payload={'winner':'YOU','margin':12,'you':{'url':'https://one.example','score':82},'rival':{'url':'https://two.example','score':70}}
+    Duel.objects.create(slug='meta-test-duel',you_url='https://one.example',rival_url='https://two.example',you_score=82,rival_score=70,payload=payload)
+    response=APIClient().get('/share/meta-test-duel/')
+    assert response.status_code==200
+    html=response.content.decode()
+    assert 'property="og:title"' in html
+    assert 'property="og:image"' in html
+    assert 'name="twitter:card" content="summary_large_image"' in html
+
+
+def test_result_export_routes_generate_png_pdf_and_svg(db):
+    from io import BytesIO
+    from PIL import Image
+    from duels.models import Duel
+    payload={'winner':'YOU','margin':12,'you':{'url':'https://one.example','score':82,'findings':[]},'rival':{'url':'https://two.example','score':70,'findings':[]}}
+    Duel.objects.create(slug='export-test-duel',you_url='https://one.example',rival_url='https://two.example',you_score=82,rival_score=70,payload=payload)
+    client=APIClient()
+    png=client.get('/api/duels/export-test-duel/og.png')
+    assert png.status_code==200 and png['Content-Type']=='image/png'
+    assert Image.open(BytesIO(png.content)).size==(1200,630)
+    pdf=client.get('/api/duels/export-test-duel/report.pdf')
+    assert pdf.status_code==200 and pdf.content.startswith(b'%PDF')
+    svg=client.get('/api/duels/export-test-duel/badge.svg')
+    assert svg.status_code==200 and '<svg' in svg.content.decode()

@@ -1,44 +1,66 @@
 {
-  "httpStatus": 200,
-  "slug": "g7py4VovIYY",
+  "health": 200,
+  "jobHttp": 202,
+  "slug": "zkP6fSHtU1E",
   "winner": "RIVAL",
-  "margin": 23,
   "scores": {
-    "you": 41,
-    "rival": 64
+    "you": 30,
+    "rival": 55
   },
   "rounds": {
     "you": [
-      91,
+      35,
       48,
       29,
       36,
       0
     ],
     "rival": [
-      94,
+      53,
       48,
       40,
       36,
       100
     ]
   },
-  "ui": {
-    "heading": "RIVAL WINS.",
-    "tiles": [
-      {
-        "label": "YOU",
-        "score": "41",
-        "site": "example.com"
-      },
-      {
-        "label": "RIVAL",
-        "score": "64",
-        "site": "google.com"
-      }
-    ],
-    "roundRows": 5
+  "progressEvents": 46,
+  "exports": {
+    "og.png": {
+      "status": 200,
+      "type": "image/png"
+    },
+    "report.pdf": {
+      "status": 200,
+      "type": "application/pdf"
+    },
+    "badge.svg": {
+      "status": 200,
+      "type": "image/svg+xml"
+    }
   },
-  "overallScoreMathVerified": true,
+  "bgChecks": [
+    {
+      "selector": ".cost-intro h2",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(18, 18, 18)"
+    },
+    {
+      "selector": ".meter-output strong",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(128, 86, 9)"
+    },
+    {
+      "selector": ".round-card h3",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(18, 18, 18)"
+    },
+    {
+      "selector": ".round-pin > strong",
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(18, 18, 18)"
+    }
+  ],
+  "darkTextBg": "rgba(0, 0, 0, 0)",
+  "reducedMotionSvgFallback": true,
   "consoleErrors": []
 }

@@ -7,7 +7,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -r backend/requirements.txt
+      - run: pip install -r backend/requirements.txt ruff
+      - run: ruff check backend --select F --exclude '**/migrations/**'
       - run: cd backend && python manage.py check && pytest
   frontend:
     runs-on: ubuntu-latest

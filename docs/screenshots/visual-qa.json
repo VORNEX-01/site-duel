@@ -1,12 +1,12 @@
 {
-  "url": "https://site-duel.pages.dev ",
+  "url": "http://127.0.0.1:5173",
   "viewports": [
     {
       "width": 375,
       "documentWidth": 375,
-      "documentHeight": 6626,
+      "documentHeight": 6890,
       "horizontalOverflow": false,
-      "hero": 1116,
+      "hero": 1129,
       "arena": 341,
       "roundGrid": 375,
       "publicTickerItems": 6,
@@ -17,9 +17,9 @@
     {
       "width": 768,
       "documentWidth": 768,
-      "documentHeight": 6847,
+      "documentHeight": 6999,
       "horizontalOverflow": false,
-      "hero": 1274,
+      "hero": 1301,
       "arena": 640,
       "roundGrid": 768,
       "publicTickerItems": 6,
@@ -30,9 +30,9 @@
     {
       "width": 1440,
       "documentWidth": 1440,
-      "documentHeight": 5129,
+      "documentHeight": 5331,
       "horizontalOverflow": false,
-      "hero": 820,
+      "hero": 934,
       "arena": 604,
       "roundGrid": 1280,
       "publicTickerItems": 6,
@@ -43,12 +43,12 @@
   ],
   "contrast": {
     "light": {
-      "checkedTextNodes": 156,
+      "checkedTextNodes": 269,
       "checkedPlaceholders": 2,
       "failures": []
     },
     "dark": {
-      "checkedTextNodes": 156,
+      "checkedTextNodes": 269,
       "checkedPlaceholders": 2,
       "failures": []
     }

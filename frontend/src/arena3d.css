@@ -1,0 +1,7 @@
+.arena-3d { width:100%; height:470px; position:relative; overflow:hidden; background:var(--surface); border:1px solid var(--line); }
+.arena-3d canvas { display:block; width:100%; height:100%; }
+.arena-3d-hint { position:absolute; bottom:12px; left:14px; color:var(--muted); font:8px 'JetBrains Mono',monospace; pointer-events:none; }
+.arena-3d-labels { position:absolute; top:15px; left:15px; right:15px; display:flex; justify-content:space-between; align-items:center; color:var(--muted); font:9px 'JetBrains Mono',monospace; pointer-events:none; }
+.arena-3d-labels b { display:flex; gap:10px; align-items:center; }
+.arena-3d-labels b strong { font-size:18px; color:var(--ochre-ink); }
+.arena-3d-labels b:last-child strong { color:var(--vermilion-ink); }
