@@ -1,155 +1,158 @@
 # Site Duel
 
-Site Duel is an evidence-based website audit arena. Enter two or three public URLs, compare five scored rounds, inspect failed checks, and get a ranked remediation plan.
+**An independent website performance arena.** Put two or three public websites head-to-head, compare real audit evidence, and get a prioritized plan for closing the gap.
 
-- **Live frontend:** https://site-duel.pages.dev
-- **Live API:** https://site-duel.ethiodeploy.xyz
-- **Repository:** https://github.com/VORNEX-01/site-duel
+<p align="center">
+  <a href="https://site-duel.pages.dev"><strong>Open live arena ↗</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/VORNEX-01/site-duel">Source code</a>
+  &nbsp;·&nbsp;
+  <a href="https://site-duel.ethiodeploy.xyz/health/">API health</a>
+</p>
 
-## Implemented
+## The arena
 
-- Concurrent, real HTTP/HTML/header audits for two or three public websites.
-- Five weighted audit rounds: Performance, SEO, Security, Mobile & Access, and Tech & Trust.
-- Optional Google PageSpeed Insights mobile/desktop metrics; unavailable PSI is explicitly reported, never invented.
-- URL validation and SSRF controls for non-HTTP schemes, URL credentials, private/loopback/link-local/reserved IPs, DNS answers containing private addresses, and redirect targets revalidated at every hop.
-- 12-second origin request timeout, five redirect hops maximum, and a hard 2 MB streamed response-body limit.
-- API error responses use JSON for DRF errors, custom 404 and 500 responses, and a frontend JSON/content-type guard with up to three retries and backoff.
-- Health endpoint ping on page load and a designed “Warming up the arena” recovery message instead of leaking JSON parsing errors.
-- Persisted audit-job state in PostgreSQL, in-process worker pool, real per-check progress events, Server-Sent Events plus frontend polling fallback. Running jobs are marked failed on Gunicorn master startup after an interrupted process restart.
-- Full-screen weigh-in with two sides, five measured bars per side, live check log, slab progress, reduced-motion support, and real progress only.
-- Lazy-loaded React Three Fiber + drei desktop arena, DPR capped at 1.5, off-screen render pause, and SVG fallback for mobile, reduced motion, or unavailable WebGL.
-- Score tiles, five-round comparison, evidence drawer accessible from scorecard rows, and concrete failed-check remediation.
-- Win Plan sorted by impact/effort, with score gain calculated from each rule's exact weight and a “FLIPS THE DUEL” indicator when a single fix can overcome the current score gap.
-- Illustrative revenue-at-risk meter. It is a scenario calculation, not a measured revenue forecast.
-- Three idempotently seeded real showcase duels (python manage.py seed_demo) for a non-empty public home arena.
-- Public upset leaderboard ordered by score margin; user audits enter it only when the opt-in checkbox is selected.
-- Local rematch history with five-round score sparklines.
-- Triple Threat podium for three-site matches.
-- Ctrl+K command palette, / to focus the first URL input, Alt+1–4 section shortcuts, Escape to close palette, and persisted light/dark theme.
-- Server-rendered share HTML with Open Graph and Twitter meta tags per duel, Pillow 1200×630 OG card, branded PDF report, and embeddable SVG badge.
-- API rate limits: 300 public requests/hour and 20 duel creation/job requests/hour per client IP.
+<table>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/landing-1440.png" alt="Site Duel desktop landing page" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing-1440-dark.png" alt="Site Duel dark theme" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/landing-375.png" alt="Site Duel mobile layout" width="100%"></td>
+  </tr>
+</table>
 
-## Screenshots / production UI reference
+## What it does
 
-### Desktop landing — 1440px
-![Desktop landing](docs/screenshots/landing-1440.png)
+- Audits two or three public websites concurrently using real HTTP responses, HTML, and response headers.
+- Scores five areas: **Performance, SEO, Security, Mobile & Access, and Tech & Trust**.
+- Integrates optional Google PageSpeed Insights mobile and desktop metrics. Missing PSI data is disclosed, never fabricated.
+- Shows check-level evidence, failed checks, and actionable remediation.
+- Builds a prioritized **Win Plan** ranked by impact and effort, with score-gain estimates based on the audit rules.
+- Supports live job progress through Server-Sent Events, with polling fallback and persisted job state.
+- Includes a public upset leaderboard, opt-in showcase duels, local rematch history, and three-site Triple Threat matches.
+- Exports branded PDF reports, social share cards, and embeddable SVG result badges.
+- Provides light/dark themes, responsive layouts, keyboard shortcuts, and reduced-motion support.
 
-### Live weigh-in
-![Real check progress](docs/screenshots/weigh-in-desktop.png)
+## More screens
 
-### Audit result and score tiles
-![Duel result](docs/screenshots/result-desktop.png)
+| Live weigh-in | Duel result |
+|---|---|
+| <img src="docs/screenshots/weigh-in-desktop.png" alt="Live audit progress" width="100%"> | <img src="docs/screenshots/result-desktop.png" alt="Duel result and score comparison" width="100%"> |
 
-### Evidence drawer
-![Evidence drawer](docs/screenshots/evidence-drawer.png)
+| Evidence drawer | Prioritized Win Plan |
+|---|---|
+| <img src="docs/screenshots/evidence-drawer.png" alt="Evidence details" width="100%"> | <img src="docs/screenshots/win-plan.png" alt="Prioritized remediation plan" width="100%"> |
 
-### Prioritized Win Plan
-![Win Plan](docs/screenshots/win-plan.png)
+| Triple Threat | Mobile arena fallback |
+|---|---|
+| <img src="docs/screenshots/triple-threat.png" alt="Three website comparison" width="100%"> | <img src="docs/screenshots/mobile-2d-arena.png" alt="Mobile SVG arena" width="100%"> |
 
-### Triple Threat podium
-![Three-site result](docs/screenshots/triple-threat.png)
+[View the duel animation](docs/screenshots/duel.gif)
 
-### Mobile — 375px
-![Mobile layout](docs/screenshots/landing-375.png)
+## How scoring works
 
-### Tablet — 768px
-![Tablet layout](docs/screenshots/landing-768.png)
+Each audit rule has a defined maximum weight. Passing earns the rule's weight; failing earns zero. Category scores are calculated from earned weight divided by possible weight, and the overall score is the mean of the five categories. When usable PageSpeed Insights data is available, it is blended into the performance score.
 
-### SVG arena fallback
-![2D fallback](docs/screenshots/mobile-2d-arena.png)
+The Win Plan estimates score gains from the exact rule weights and accounts for the PageSpeed blend. The revenue-at-risk display is an illustrative scenario, **not** a measured revenue forecast.
 
-### Light theme
-![Light theme](docs/screenshots/light-theme.png)
+## Tech stack
 
-### Dark theme
-![Dark theme](docs/screenshots/landing-1440-dark.png)
+**Frontend**
+- React, TypeScript, Vite
+- React Three Fiber and drei for the desktop 3D arena
+- GSAP ScrollTrigger, custom SVG, and CSS
+- Playwright for browser-level QA
 
-### Arena sequence
-![Duel animation](docs/screenshots/duel.gif)
+**Backend**
+- Python, Django, Django REST Framework
+- HTTPX for website requests and PageSpeed integration
+- PostgreSQL, Pillow, ReportLab, WhiteNoise, Gunicorn
 
-## Stack and service structure
-
-- Frontend: React, TypeScript, Vite, GSAP ScrollTrigger, React Three Fiber, drei, custom SVG and CSS.
-- Backend: Django, Django REST Framework, Python, HTTPX, PostgreSQL, Pillow, ReportLab.
-- backend/duels/services/audit/: URL fetching/SSRF checks, PSI integration, audit runner.
-- backend/duels/services/scoring.py: weighted category and overall scoring.
-- backend/duels/services/impact.py: conversion-gap and score-gain model.
-- backend/duels/services/jobs/runner.py: persisted job pipeline and worker orchestration.
-- backend/duels/audit.py and backend/duels/jobs.py are compatibility re-exports only; duplicate real_api/real_audit scripts have been removed.
+**Infrastructure**
+- Cloudflare Pages — frontend
+- EthioDeploy / Nixpacks — Django API
+- Neon — PostgreSQL
 
 ## API
 
-- GET /health/ — JSON health response.
-- POST /api/jobs/ — start audit job; accepts you, rival, optional third, and optional public: true.
-- GET /api/jobs/{uuid}/ — persisted job state, progress, result or error.
-- GET /api/jobs/{uuid}/events/ — SSE progress and completion events.
-- POST /api/duels/ — legacy synchronous duel API.
-- GET /api/duels/{slug}/ — saved duel result.
-- GET /api/leaderboard/ — public opt-in duels sorted by biggest score margin.
-- GET /share/{slug}/ — server-rendered share page and OG/Twitter metadata.
-- GET /api/duels/{slug}/og.png — 1200×630 share image.
-- GET /api/duels/{slug}/report.pdf — branded report download.
-- GET /api/duels/{slug}/badge.svg — embeddable result badge.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health/` | Service health |
+| POST | `/api/jobs/` | Start an audit job |
+| GET | `/api/jobs/{uuid}/` | Read job status and result |
+| GET | `/api/jobs/{uuid}/events/` | Stream progress via SSE |
+| POST | `/api/duels/` | Synchronous duel endpoint |
+| GET | `/api/duels/{slug}/` | Retrieve a saved duel |
+| GET | `/api/leaderboard/` | Public opt-in leaderboard |
+| GET | `/share/{slug}/` | Share page with social metadata |
+| GET | `/api/duels/{slug}/report.pdf` | Download PDF report |
+| GET | `/api/duels/{slug}/og.png` | 1200 × 630 social card |
+| GET | `/api/duels/{slug}/badge.svg` | Embeddable SVG badge |
 
-## Local development (PowerShell)
+## Run locally
+
+### Backend
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+
+### Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Set `VITE_API_URL` in `frontend/.env.local` to your backend origin.
+
+## Environment
 
 Backend:
-
-    cd backend
-    python -m venv venv
-    venv\Scripts\activate
-    pip install -r requirements.txt
-    python manage.py migrate
-    python manage.py seed_demo
-    python manage.py runserver
-
-Frontend:
-
-    cd frontend
-    npm install
-    npm run dev
-
-Set VITE_API_URL in frontend/.env.local to the backend origin.
-
-## Environment variables
-
-Backend:
-- SECRET_KEY — strong private Django key; never commit.
-- DEBUG — false in production.
-- ALLOWED_HOSTS — API hostname and provider-required internal health-check hostnames.
-- DATABASE_URL — Neon pooled PostgreSQL URL with SSL.
-- CORS_ALLOWED_ORIGINS — exact frontend origin.
-- CSRF_TRUSTED_ORIGINS — exact HTTPS frontend origin.
-- PSI_API_KEY — optional Google PageSpeed Insights key.
+- `SECRET_KEY` — private Django secret; never commit it.
+- `DEBUG` — set to `false` in production.
+- `ALLOWED_HOSTS` — API hostname and required internal health-check hostnames.
+- `DATABASE_URL` — PostgreSQL connection string with SSL.
+- `CORS_ALLOWED_ORIGINS` — exact frontend origin.
+- `CSRF_TRUSTED_ORIGINS` — trusted HTTPS frontend origin.
+- `PSI_API_KEY` — optional Google PageSpeed Insights key.
 
 Frontend:
-- VITE_API_URL — API origin, e.g. https://site-duel.ethiodeploy.xyz.
+- `VITE_API_URL` — backend API origin.
 
-## Scoring limits
+## Security and audit boundaries
 
-Every rule has a maximum weight. Passing earns its weight; failing earns zero. Each category score is earned weight divided by possible weight; overall score is the mean of five categories. PSI performance is blended only when usable PSI data exists. The Win Plan's score-gain math uses rule weights and accounts for the PSI blend.
+- Only HTTP and HTTPS URLs are accepted.
+- URL credentials and private, loopback, link-local, and reserved IP destinations are blocked.
+- DNS results and every redirect target are revalidated to reduce SSRF risk.
+- Requests have a 12-second timeout, a five-redirect limit, and a 2 MB streamed response-body cap.
+- API throttling limits public requests and audit-job creation.
 
-This is a baseline HTTP/HTML/header audit, not a full browser crawl or penetration test. It does not fetch every linked page, independently validate robots/sitemap endpoints, or establish a site's actual revenue loss. The revenue meter is illustrative.
+Site Duel is a **baseline HTTP/HTML/header audit**, not a full browser crawl or penetration test. It does not inspect every linked page or independently verify every robots.txt and sitemap endpoint.
 
 ## Verification
 
-- Backend: python manage.py check, pytest — 47 passing.
-- Python lint: Ruff (ruff check backend --select F --exclude '**/migrations/**').
-- Frontend lint: Oxlint + TypeScript (npm run lint).
-- Frontend production build: npm run build.
-- Playwright: live job creation/status, real-check progress, 2-site and 3-site result contract, SSE progress/done, public opt-in leaderboard, PDF/OG PNG/SVG export endpoints, command palette, mobile SVG fallback, and no browser page errors.
-- Viewports: 375px, 768px, 1440px; recorded no horizontal overflow.
-- Contrast: automated WCAG AA text contrast scan in light and dark themes; no failures in recorded run.
-- Visual backgrounds: no unintended solid black background detected on target headline/score/card text.
-- Retry QA: simulated 502 HTML gateway response followed by 200 JSON; frontend recovers on retry.
-- Screenshots and JSON QA records are under docs/screenshots/.
-
-## Production release status
-
-Commit 72f5c05 is pushed to origin/main and GitHub CI passed. At the last live check, the frontend still served the prior asset bundle; the live API health route returned HTTP 200, but POST /api/jobs/ returned an HTML 404. The new code is tested locally but is not yet confirmed deployed. The authenticated EthioDeploy and Cloudflare CLI accounts do not expose the existing production projects, so the release owner must deploy this commit before claiming live job/CORS/cold-start E2E completion.
+- Backend: Django system checks and **47 passing pytest tests**.
+- Python lint: Ruff.
+- Frontend: Oxlint, TypeScript, and Vite production build.
+- Browser QA: audit flows, progress events, two- and three-site results, exports, command palette, responsive layouts, and recovery behavior.
+- Recorded viewport checks: 375px, 768px, and 1440px, with no horizontal overflow in the captured QA run.
+- Light and dark theme contrast checks passed in the recorded automated scan.
 
 ## Deployment
 
-Production frontend: Cloudflare Pages. Production Django API: EthioDeploy. Database: Neon PostgreSQL.
+The backend uses the Nixpacks configuration in `backend/nixpacks.toml`. It installs dependencies with `uv pip`, runs migrations and collects static files during build, then starts Gunicorn.
 
-Complete settings and commands: docs/DEPLOYMENT.md.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment settings and environment configuration.
+
+---
+
+Built by **VORNEX**.
