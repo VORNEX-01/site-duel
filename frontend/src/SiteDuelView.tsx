@@ -87,7 +87,7 @@ export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
         const winner = [a, b, ...(result.third ? [c] : [])].filter((score) => score === top).length > 1 ? 'DRAW' : top === a ? 'YOU' : top === b ? 'RIVAL' : 'THIRD'
         return <tr key={round.name}><td><button type="button" className="score-row-link" onClick={() => setShowEvidence(true)}>{round.name}</button></td><td className="mono">{a}</td><td className="mono">{b}</td>{result.third && <td className="mono">{c}</td>}<td className="mono">{winner}</td></tr>
       })}</tbody></table></div>
-      <div className="evidence-toggle-row"><button className="text-button" type="button" onClick={() => setShowEvidence((current) => !current)}>{showEvidence ? '− HIDE EVIDENCE' : '+ OPEN EVIDENCE DRAWER'} <span>({result.you.findings.length + result.rival.findings.length + (result.third?.findings.length || 0)} CHECKS)</span></button><button className="text-button" type="button" onClick={useRematch}>↗ RUN A REMATCH</button></div>
+      <div className="evidence-toggle-row"><button className="text-button" type="button" onClick={() => setShowEvidence((current) => !current)}>{showEvidence ? '− HIDE EVIDENCE' : '+ OPEN EVIDENCE DRAWER'} <span>({result.you.findings.length + result.rival.findings.length + (result.third?.findings.length || 0)} CHECKS)</span></button><button className="text-button" type="button" onClick={useRematch}>↗ NEW DUEL / RESET INPUTS</button></div>
       {showEvidence && <div className="evidence-drawer">
         {evidenceAudits.map(([site, audit]) => <div className="evidence-column" key={site}>
           <h3>{site} / {shortHost(audit.url)}</h3>

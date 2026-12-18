@@ -9,8 +9,8 @@ export function useSiteDuel() {
   const root = useRef<HTMLElement>(null)
   const startButton = useRef<HTMLButtonElement>(null)
   const resultAnchor = useRef<HTMLElement>(null)
-  const [you, setYou] = useState('https://github.com')
-  const [rival, setRival] = useState('https://gitlab.com')
+  const [you, setYou] = useState('')
+  const [rival, setRival] = useState('')
   const [third, setThird] = useState('')
   const [thirdEnabled, setThirdEnabled] = useState(false)
   const [publicOptIn, setPublicOptIn] = useState(false)
@@ -231,9 +231,20 @@ export function useSiteDuel() {
     : []
 
   function useRematch() {
+    if (loading) return
     setResult(null)
+    setPublicPlan(null)
+    setYou('')
+    setRival('')
+    setThird('')
+    setThirdEnabled(false)
+    setJobProgress([])
+    setJobComplete(false)
+    setError('')
+    setShowEvidence(false)
     window.localStorage.removeItem('site-duel-last-result')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    window.setTimeout(() => document.querySelector<HTMLInputElement>('input[aria-label="Your website URL"]')?.focus(), 0)
   }
 
   const completedChecks = jobProgress.filter((item) => item.status === 'complete').length
