@@ -1,11 +1,11 @@
 {
   "httpStatus": 200,
-  "slug": "CTuwwVklwrU",
+  "slug": "GSLBYuFjT8",
   "winner": "RIVAL",
-  "margin": 22,
+  "margin": 23,
   "scores": {
     "you": 41,
-    "rival": 63
+    "rival": 64
   },
   "rounds": {
     "you": [
@@ -16,7 +16,7 @@
       0
     ],
     "rival": [
-      93,
+      95,
       48,
       40,
       36,
@@ -33,7 +33,7 @@
       },
       {
         "label": "RIVAL",
-        "score": "63",
+        "score": "64",
         "site": "google.com"
       }
     ],

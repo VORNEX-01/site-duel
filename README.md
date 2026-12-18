@@ -1,117 +1,119 @@
 # Site Duel
 
-Site Duel is a competitive website-audit instrument. Put two sites — or three — head to head across five measurable rounds, inspect the evidence, and leave with a ranked fix plan.
+Site Duel pits two or three public websites against each other in a live, evidence-backed audit. It scores five defined rounds, exposes failed checks with observed evidence, and turns them into a prioritized fix list.
 
 **Live demo:** https://site-duel.pages.dev
+**Live API:** https://site-duel.ethiodeploy.xyz
+**Source:** https://github.com/VORNEX-01/site-duel
 
-## What it does
+## Implemented features
 
-- Runs concurrent HTTP and HTML audits for two or three public website URLs.
-- Scores five rounds: Performance, SEO, Security, Mobile & Access, and Tech & Trust.
-- Uses Google PageSpeed Insights for mobile and desktop performance evidence when the API key is configured and Google returns data.
-- Normalizes every category by its rule weights, then calculates the overall score from the five category scores. A missing check is never silently treated as a pass.
-- Shows the evidence and remediation for each failed check.
-- Renders the live duel as a five-slab SVG arena with an animated round reveal.
-- Includes a revenue-impact scenario meter, a live findings-priority plot, a public duel ticker, and a three-match archive.
-- Supports a third fighter without changing the two-fighter API contract.
+- Concurrent audits for two or three public HTTP/HTTPS URLs.
+- URL validation and SSRF protection for credentials, private, loopback, link-local, reserved, and non-HTTP targets; redirect destinations are revalidated.
+- 2 MB response-body cap and five-hop redirect limit.
+- Five weighted rounds: Performance, SEO, Security, Mobile & Access, and Tech & Trust.
+- Optional Google PageSpeed Insights mobile/desktop data when PSI_API_KEY is configured and Google returns usable results. Missing PSI is shown as unavailable, not fabricated.
+- Score tiles, five-round comparison, observed evidence, remediation tips, and ranked Win Plan.
+- Illustrative conversion-gap revenue meter (not a measured revenue forecast).
+- Two-site duels, third-fighter mode, saved duel records, and public recent-match archive.
+- Light/dark themes, responsive layout, SVG arena, and rate limits (300 public reads/hour; 20 duel creations/hour per IP).
 
 ## Screenshots
 
-### Desktop — 1440px
+### Desktop landing — 1440px
+![Desktop landing](docs/screenshots/landing-1440.png)
 
-![Site Duel desktop layout](docs/screenshots/landing-1440.png)
+### Weigh-in form
+![Weigh-in](docs/screenshots/weigh-in-desktop.png)
 
-### Tablet — 768px
+### Live result
+![Duel result](docs/screenshots/result-desktop.png)
 
-![Site Duel tablet layout](docs/screenshots/landing-768.png)
+### Evidence drawer
+![Evidence drawer](docs/screenshots/evidence-drawer.png)
+
+### Win Plan
+![Win Plan](docs/screenshots/win-plan.png)
+
+### Triple Threat
+![Triple Threat](docs/screenshots/triple-threat.png)
 
 ### Mobile — 375px
+![Mobile](docs/screenshots/landing-375.png)
 
-![Site Duel mobile layout](docs/screenshots/landing-375.png)
+### Tablet — 768px
+![Tablet](docs/screenshots/landing-768.png)
+
+### 2D arena fallback
+![2D arena](docs/screenshots/mobile-2d-arena.png)
+
+### Light theme
+![Light theme](docs/screenshots/light-theme.png)
 
 ### Dark theme
+![Dark theme](docs/screenshots/landing-1440-dark.png)
 
-![Site Duel dark theme](docs/screenshots/landing-1440-dark.png)
+### Duel animation
+![Duel animation](docs/screenshots/duel.gif)
 
-### Live duel result
-
-![Site Duel live two-site result and normalized scorecard](docs/screenshots/live-duel-result.png)
-
-### Duel sequence
-
-![Site Duel animation: landing, audit and result](docs/screenshots/duel.gif)
+QA records: docs/screenshots/visual-qa.json and docs/screenshots/live-duel-qa.json.
 
 ## Stack
 
-**Frontend:** React, TypeScript, Vite, GSAP ScrollTrigger, custom SVG arena, CSS.
+- Frontend: React, TypeScript, Vite, GSAP ScrollTrigger, custom SVG arena, CSS.
+- Backend: Django, Django REST Framework, Python, HTTPX, PostgreSQL.
+- Optional PSI: Google PageSpeed Insights API.
+- Hosting: Cloudflare Pages frontend, EthioDeploy Django API, Neon PostgreSQL.
 
-**Backend:** Django, Django REST Framework, Python, PostgreSQL, HTTPX.
+## Local development (PowerShell)
 
-**Measurements:** Google PageSpeed Insights API (mobile and desktop) when configured.
+Backend:
 
-**Deployment:** Cloudflare Pages for the frontend; EthioDeploy for the Django API.
+    cd backend
+    python -m venv venv
+    venv\\Scripts\\activate
+    pip install -r requirements.txt
+    python manage.py migrate
+    python manage.py runserver
 
-## Local development
+Frontend:
 
-### Backend
+    cd frontend
+    npm install
+    npm run dev
 
-```powershell
-cd backend
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
-```
+Set VITE_API_URL in frontend/.env.local to the API origin.
 
-### Frontend
+## Environment variables
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+Backend: SECRET_KEY (private strong Django key), DEBUG (False in production), ALLOWED_HOSTS (API host and provider-required internal health-check hosts), DATABASE_URL (Neon PostgreSQL with SSL), CORS_ALLOWED_ORIGINS (exact frontend origin), CSRF_TRUSTED_ORIGINS (exact HTTPS frontend origin), and optional PSI_API_KEY (Google PageSpeed Insights).
 
-Set `VITE_API_URL` to the backend origin for the frontend environment.
+Frontend: VITE_API_URL, e.g. https://site-duel.ethiodeploy.xyz.
 
-## Backend environment
+## API contract
 
-Required in the deployment environment:
+- GET /health/ — health status.
+- POST /api/duels/ — two URLs in JSON: {\"you\":\"https://site-a.com\",\"rival\":\"https://site-b.com\"}; add third for a three-site match.
+- GET /api/duels/{slug}/ — saved duel and evidence.
+- GET /api/leaderboard/ — recent public duel summaries.
 
-- `SECRET_KEY`
-- `DATABASE_URL`
-- `ALLOWED_HOSTS`
-- `CORS_ALLOWED_ORIGINS`
-- `CSRF_TRUSTED_ORIGINS`
+## Scoring and limitations
 
-Optional:
+Each check has a maximum rule weight. Passing earns its weight; failing earns zero. Category scores are earned weight divided by possible weight. Overall score is the mean of five categories. PSI performance is blended into Performance only when available. Unknown checks are not automatically counted as passes.
 
-- `PSI_API_KEY` — enables Google PageSpeed Insights mobile and desktop measurements. Without it, those metrics are explicitly marked unavailable.
-
-Do not commit secret values.
-
-## API
-
-- `GET /health/` — service health.
-- `POST /api/duels/` — create a duel. JSON body: `{"you":"https://site-a.com","rival":"https://site-b.com"}`. Add `"third":"https://site-c.com"` to run a three-fighter match.
-- `GET /api/duels/{slug}/` — retrieve a saved duel and its evidence.
-- `GET /api/leaderboard/` — latest public duel summaries and round scores.
-- Public read endpoints are limited to 300 requests per hour per client IP; expensive duel creation has a separate 20-per-hour limit.
-
-## Scoring notes
-
-Each finding has a maximum rule weight. A passed finding earns that weight; a failed finding earns zero. A round score is the earned weight divided by the possible weight for that round. When PageSpeed performance data is available, the Performance round combines the baseline response checks and the mobile/desktop PSI performance average. The overall score is the mean of the five round scores.
-
-The revenue meter is an illustrative scenario based on a one-percentage-point conversion gap; it is not a measured revenue forecast. The Win Plan effort axis is an implementation estimate, while its impact ranking is tied to the audit rule weights.
+This is a baseline HTTP/HTML/header audit, not a full browser crawl or penetration test. It does not fetch every linked page, validate robots/sitemap endpoints, or establish actual business revenue loss. The revenue meter is illustrative.
 
 ## Verification
 
-- Backend: Django system check and 12 pytest tests.
-- Frontend: `npm run build`.
-- Browser QA: Playwright screenshots at 375px, 768px, and 1440px.
-- Contrast QA: WCAG AA text contrast checked in light and dark themes, including visible input placeholders.
-- Interaction QA: revenue slider and third-fighter toggle.
-- Live end-to-end QA: a real two-site POST audit returns HTTP 200, renders both score tiles and all five round rows, and verifies the overall-score calculation.
-- Three-fighter API smoke test: two main competitors plus a third public website, including winner and margin calculation.
+- Backend pytest and Django system check.
+- Frontend npm run lint (TypeScript check) and npm run build.
+- Playwright viewport QA at 375px, 768px, and 1440px; recorded no horizontal overflow.
+- Light/dark contrast checks and revenue meter / third-fighter interactions.
+- Live end-to-end POST audit against production; HTTP 200, score tiles, five round rows, score math verified, no page errors.
+- Functional live test: node frontend/scripts/functional-live.mjs
+- Screenshot capture: node frontend/scripts/final-screenshots.mjs
+- Visual QA (Windows CMD): set SITE_DUEL_QA_URL=https://site-duel.pages.dev && node frontend/scripts/visual-qa.mjs
 
-The detailed browser QA results are saved in `docs/screenshots/visual-qa.json`; the live duel run is recorded in `docs/screenshots/live-duel-qa.json`. Repeat the live end-to-end test with `node frontend/scripts/functional-live.mjs`.
+## Deployment
+
+Live API host is EthioDeploy: https://site-duel.ethiodeploy.xyz. The Render blueprint was removed because Render is not the current production backend provider. Full deployment handoff: docs/DEPLOYMENT.md.

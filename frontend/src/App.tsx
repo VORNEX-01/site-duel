@@ -58,6 +58,22 @@ type RoundSpec = { name: string; measure: string; note: string }
 type PlanItem = { site: string; name: string; evidence: string; fix: string; impact: number; effort: number; weight: number }
 
 const api = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '')
+async function fetchWithRetry(url: string, init: RequestInit = {}, attempts = 3): Promise<Response> {
+  let lastError: unknown
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(url, init)
+      if (response.ok || response.status < 500 || attempt === attempts - 1) return response
+      lastError = new Error('Temporary API error: HTTP ' + response.status)
+    } catch (error) {
+      lastError = error
+      if (attempt === attempts - 1) throw error
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)))
+  }
+  throw lastError instanceof Error ? lastError : new Error('Fetch failed after retries')
+}
+
 const roundSpecs: RoundSpec[] = [
   { name: 'Performance', measure: 'Response time, TTFB, compression, cache policy and payload size.', note: 'Speed is measured from the fetched response and PageSpeed where available.' },
   { name: 'SEO', measure: 'Title, meta description, canonical URL, H1, image alt, sitemap and structured data.', note: 'Only signals visible in the fetched page are scored.' },
@@ -196,7 +212,7 @@ function App() {
     if (savedResult) {
       try { setResult(JSON.parse(savedResult) as DuelResult) } catch { window.localStorage.removeItem('site-duel-last-result') }
     }
-    fetch(api + '/api/leaderboard/', { headers: { Accept: 'application/json' } })
+    fetchWithRetry(api + '/api/leaderboard/', { headers: { Accept: 'application/json' } })
       .then((response) => response.ok ? response.json() as Promise<PublicDuel[]> : [])
       .then((items) => {
         const matches = Array.isArray(items) ? items : []
@@ -298,7 +314,7 @@ function App() {
       setResult(data)
       setPublicPlan(data)
       window.localStorage.setItem('site-duel-last-result', JSON.stringify(data))
-      fetch(api + '/api/leaderboard/', { headers: { Accept: 'application/json' } })
+      fetchWithRetry(api + '/api/leaderboard/', { headers: { Accept: 'application/json' } })
         .then((res) => res.ok ? res.json() as Promise<PublicDuel[]> : [])
         .then((items) => setDuels(Array.isArray(items) ? items : []))
         .catch(() => undefined)

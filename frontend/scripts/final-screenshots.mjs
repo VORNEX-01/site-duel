@@ -1,0 +1,30 @@
+import { chromium } from 'playwright'
+import { resolve } from 'node:path'
+const out = resolve(process.cwd(), '..', 'docs', 'screenshots')
+const browser = await chromium.launch({ headless: true, executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', args: ['--no-sandbox'] })
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+  await page.goto('https://site-duel.pages.dev', { waitUntil: 'domcontentloaded', timeout: 30000 })
+  await page.waitForSelector('.start-button')
+  await page.screenshot({ path: resolve(out, 'weigh-in-desktop.png'), fullPage: false })
+  await page.locator('input[aria-label="Your website URL"]').fill('https://example.com')
+  await page.locator('input[aria-label="Rival website URL"]').fill('https://google.com')
+  const resp = page.waitForResponse(r => r.url().includes('/api/duels/') && r.request().method() === 'POST', { timeout: 95000 })
+  await page.locator('.start-button').click()
+  const response = await resp
+  if (!response.ok()) throw new Error('Live duel HTTP ' + response.status())
+  await page.waitForSelector('.results-section')
+  await page.waitForFunction(() => /WINS|DEAD HEAT/.test(document.querySelector('.results-heading h2')?.textContent || ''))
+  await page.screenshot({ path: resolve(out, 'result-desktop.png'), fullPage: false })
+  await page.locator('.text-button').filter({ hasText: 'OPEN EVIDENCE DRAWER' }).click()
+  await page.waitForSelector('.evidence-drawer')
+  await page.screenshot({ path: resolve(out, 'evidence-drawer.png'), fullPage: false })
+  await page.locator('#win-plan').scrollIntoViewIfNeeded()
+  await page.screenshot({ path: resolve(out, 'win-plan.png'), fullPage: false })
+  await page.locator('.third-link').click()
+  await page.waitForSelector('.third-field')
+  await page.screenshot({ path: resolve(out, 'triple-threat.png'), fullPage: false })
+  await page.locator('.theme-toggle').click()
+  await page.screenshot({ path: resolve(out, 'light-theme.png'), fullPage: false })
+  console.log('Captured weigh-in, live result, evidence drawer, win plan, triple threat, and light theme.')
+} finally { await browser.close() }
