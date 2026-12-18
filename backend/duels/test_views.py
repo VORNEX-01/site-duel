@@ -8,6 +8,8 @@ django.setup()
 import pytest
 from unittest.mock import patch
 from rest_framework.test import APIClient
+from django.conf import settings
+from duels.throttles import DuelCreateThrottle
 
 
 def audit_payload(url, score):
@@ -66,3 +68,9 @@ def test_create_duel_keeps_two_fighter_contract():
     assert response.data["winner"] == "YOU"
     assert response.data["third"] is None
     create.assert_called_once()
+
+
+def test_public_reads_and_expensive_duels_have_separate_limits():
+    assert settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["anon"] == "300/hour"
+    assert DuelCreateThrottle().get_rate() == "20/hour"
+    assert DuelCreateThrottle.scope == "duel_create"

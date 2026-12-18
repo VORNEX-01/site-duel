@@ -96,6 +96,7 @@ Do not commit secret values.
 - `POST /api/duels/` — create a duel. JSON body: `{"you":"https://site-a.com","rival":"https://site-b.com"}`. Add `"third":"https://site-c.com"` to run a three-fighter match.
 - `GET /api/duels/{slug}/` — retrieve a saved duel and its evidence.
 - `GET /api/leaderboard/` — latest public duel summaries and round scores.
+- Public read endpoints are limited to 300 requests per hour per client IP; expensive duel creation has a separate 20-per-hour limit.
 
 ## Scoring notes
 

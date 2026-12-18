@@ -2,14 +2,16 @@ import secrets
 from concurrent.futures import ThreadPoolExecutor
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.response import Response
 from rest_framework import status
 from .audit import audit,AuditError
 from .models import Duel
+from .throttles import DuelCreateThrottle
 @api_view(['GET'])
 def health(request): return Response({'status':'ok','service':'site-duel-api'})
 @api_view(['POST'])
+@throttle_classes([DuelCreateThrottle])
 def create_duel(request):
  you=request.data.get('you',''); rival=request.data.get('rival',''); third=request.data.get('third','')
  if not you or not rival:return Response({'detail':'Provide two valid website URLs.'},status=400)
