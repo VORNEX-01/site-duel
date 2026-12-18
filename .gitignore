@@ -24,6 +24,7 @@ staticfiles/
 **/staticfiles/
 backend/staticfiles/
 
+.wrangler/
 .playwright/
 coverage/
 .DS_Store
