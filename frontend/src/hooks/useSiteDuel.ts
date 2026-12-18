@@ -131,7 +131,7 @@ export function useSiteDuel() {
           start: 'top top+=92',
           end: 'bottom bottom-=80',
           pin: '.round-pin',
-          pinSpacing: false,
+          pinSpacing: true,
           anticipatePin: 1,
         })
       }
