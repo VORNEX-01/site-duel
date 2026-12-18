@@ -1,32 +1,44 @@
 {
-  "url": "http://127.0.0.1:4173",
+  "url": "https://site-duel.pages.dev",
   "viewports": [
     {
       "width": 375,
       "documentWidth": 375,
-      "documentHeight": 5812,
+      "documentHeight": 6465,
       "horizontalOverflow": false,
-      "hero": 1100,
+      "hero": 1116,
       "arena": 341,
-      "roundGrid": 375
+      "roundGrid": 375,
+      "publicTickerItems": 6,
+      "showcaseCards": 3,
+      "winPlanRows": 6,
+      "impactPlotPoints": 6
     },
     {
       "width": 768,
       "documentWidth": 768,
-      "documentHeight": 6008,
+      "documentHeight": 6677,
       "horizontalOverflow": false,
-      "hero": 1268,
+      "hero": 1274,
       "arena": 640,
-      "roundGrid": 768
+      "roundGrid": 768,
+      "publicTickerItems": 6,
+      "showcaseCards": 3,
+      "winPlanRows": 6,
+      "impactPlotPoints": 6
     },
     {
       "width": 1440,
       "documentWidth": 1440,
-      "documentHeight": 4624,
+      "documentHeight": 5143,
       "horizontalOverflow": false,
-      "hero": 901,
+      "hero": 903,
       "arena": 604,
-      "roundGrid": 1280
+      "roundGrid": 1280,
+      "publicTickerItems": 6,
+      "showcaseCards": 3,
+      "winPlanRows": 6,
+      "impactPlotPoints": 6
     }
   ],
   "contrast": {

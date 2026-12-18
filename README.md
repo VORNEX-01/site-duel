@@ -33,6 +33,10 @@ Site Duel is a competitive website-audit instrument. Put two sites — or three 
 
 ![Site Duel dark theme](docs/screenshots/landing-1440-dark.png)
 
+### Live duel result
+
+![Site Duel live two-site result and normalized scorecard](docs/screenshots/live-duel-result.png)
+
 ### Duel sequence
 
 ![Site Duel animation: landing, audit and result](docs/screenshots/duel.gif)
@@ -106,5 +110,7 @@ The revenue meter is an illustrative scenario based on a one-percentage-point co
 - Browser QA: Playwright screenshots at 375px, 768px, and 1440px.
 - Contrast QA: WCAG AA text contrast checked in light and dark themes, including visible input placeholders.
 - Interaction QA: revenue slider and third-fighter toggle.
+- Live end-to-end QA: a real two-site POST audit returns HTTP 200, renders both score tiles and all five round rows, and verifies the overall-score calculation.
+- Three-fighter API smoke test: two main competitors plus a third public website, including winner and margin calculation.
 
-The detailed browser QA results are saved in `docs/screenshots/visual-qa.json`.
+The detailed browser QA results are saved in `docs/screenshots/visual-qa.json`; the live duel run is recorded in `docs/screenshots/live-duel-qa.json`. Repeat the live end-to-end test with `node frontend/scripts/functional-live.mjs`.

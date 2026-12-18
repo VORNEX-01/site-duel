@@ -121,7 +121,13 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 980 }, deviceScaleFactor: 1 })
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 })
     await page.waitForSelector('.arena-svg', { timeout: 15000 })
-    await page.waitForTimeout(1000)
+    await page.waitForFunction(
+      () => document.querySelectorAll('.showcase-card').length >= 3
+        && document.querySelectorAll('.ticker-item').length >= 6,
+      null,
+      { timeout: 20000 },
+    ).catch(() => undefined)
+    await page.waitForFunction(() => document.querySelectorAll('.plan-row').length > 0, null, { timeout: 12000 }).catch(() => undefined)
     const dimensions = await page.evaluate(() => ({
       width: innerWidth,
       documentWidth: document.documentElement.scrollWidth,
@@ -130,6 +136,10 @@ try {
       hero: Math.round(document.querySelector('.hero').getBoundingClientRect().height),
       arena: Math.round(document.querySelector('.arena-shell').getBoundingClientRect().width),
       roundGrid: Math.round(document.querySelector('.round-section').getBoundingClientRect().width),
+      publicTickerItems: document.querySelectorAll('.ticker-item').length,
+      showcaseCards: document.querySelectorAll('.showcase-card').length,
+      winPlanRows: document.querySelectorAll('.plan-row').length,
+      impactPlotPoints: document.querySelectorAll('.plot-point').length,
     }))
     await page.screenshot({ path: path.join(output, 'landing-' + width + '.png'), fullPage: true, animations: 'disabled' })
     results.viewports.push(dimensions)

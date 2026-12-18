@@ -76,11 +76,11 @@ function CropFrame({ children, className = '' }: { children: React.ReactNode; cl
   return <div className={'crop-frame ' + className}><span className="crop crop-tl" /><span className="crop crop-tr" /><span className="crop crop-bl" /><span className="crop crop-br" />{children}</div>
 }
 
-function Arena({ youScore, rivalScore, youName, rivalName, activeRound }: {
-  youScore: number; rivalScore: number; youName: string; rivalName: string; activeRound: number
+function Arena({ youScore, rivalScore, youName, rivalName, activeRound, pending }: {
+  youScore: number; rivalScore: number; youName: string; rivalName: string; activeRound: number; pending: boolean
 }) {
-  const youHeight = 72 + youScore * 2.05
-  const rivalHeight = 72 + rivalScore * 2.05
+  const youHeight = 72 + (pending ? 0 : youScore * 2.05)
+  const rivalHeight = 72 + (pending ? 0 : rivalScore * 2.05)
   const slab = (height: number, x: number, color: string, prefix: string) => {
     const slabHeight = height / 5
     return Array.from({ length: 5 }, (_, index) => {
@@ -100,8 +100,8 @@ function Arena({ youScore, rivalScore, youName, rivalName, activeRound }: {
     return <line key={index} x1={360 + Math.cos(angle) * r1} y1={238 + Math.sin(angle) * r1} x2={360 + Math.cos(angle) * r2} y2={238 + Math.sin(angle) * r2} className={major ? 'arena-tick major' : 'arena-tick'} />
   })
   return <CropFrame className="arena-shell">
-    <div className="arena-meta"><span>LIVE SCORE MODEL</span><span>ROUND 0{activeRound + 1} / 05</span></div>
-    <svg className="arena-svg" viewBox="0 0 720 540" role="img" aria-label={'Website duel arena. ' + youName + ' score ' + youScore + ', ' + rivalName + ' score ' + rivalScore}>
+    <div className="arena-meta"><span>{pending ? 'SYNCING PUBLIC SCORES' : 'LIVE SCORE MODEL'}</span><span>ROUND 0{activeRound + 1} / 05</span></div>
+    <svg className="arena-svg" viewBox="0 0 720 540" role="img" aria-label={pending ? 'Website duel arena. Loading public scores.' : 'Website duel arena. ' + youName + ' score ' + youScore + ', ' + rivalName + ' score ' + rivalScore}>
       <defs>
         <pattern id="arena-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" className="grid-line" /></pattern>
         <linearGradient id="floor-fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopOpacity=".04" /><stop offset="100%" stopOpacity=".24" /></linearGradient>
@@ -118,8 +118,8 @@ function Arena({ youScore, rivalScore, youName, rivalName, activeRound }: {
       {slab(youHeight, 190, 'var(--ochre)', 'you')}
       {slab(rivalHeight, 418, 'var(--vermilion)', 'rival')}
       <path d="M190 420H302 M418 420H530" stroke="var(--ink)" strokeOpacity=".75" />
-      <text x="246" y={Math.max(130, 420 - youHeight - 17)} textAnchor="middle" className="arena-score you-score">{youScore}</text>
-      <text x="474" y={Math.max(130, 420 - rivalHeight - 17)} textAnchor="middle" className="arena-score rival-score">{rivalScore}</text>
+      <text x="246" y={Math.max(130, 420 - youHeight - 17)} textAnchor="middle" className="arena-score you-score">{pending ? '—' : youScore}</text>
+      <text x="474" y={Math.max(130, 420 - rivalHeight - 17)} textAnchor="middle" className="arena-score rival-score">{pending ? '—' : rivalScore}</text>
       <text x="246" y="448" textAnchor="middle" className="arena-name">{youName.toUpperCase().slice(0, 16)}</text>
       <text x="474" y="448" textAnchor="middle" className="arena-name">{rivalName.toUpperCase().slice(0, 16)}</text>
       <text x="360" y="268" textAnchor="middle" className="arena-vs">VS</text>
@@ -154,19 +154,21 @@ function App() {
   const [dark, setDark] = useState(false)
   const [activeRound, setActiveRound] = useState(0)
   const [duels, setDuels] = useState<PublicDuel[]>([])
+  const [archiveLoading, setArchiveLoading] = useState(true)
   const [traffic, setTraffic] = useState(12000)
   const [value, setValue] = useState(85)
   const [showEvidence, setShowEvidence] = useState(false)
 
   const latest = duels[0]
+  const arenaPending = archiveLoading && !latest && !result
   const arenaScores = result
     ? [result.you.score, result.rival.score]
-    : latest ? [latest.you_score, latest.rival_score] : [0, 0]
+     : latest ? [latest.you_score, latest.rival_score] : [0, 0]
   const arenaNames = result
     ? [shortHost(result.you.url), shortHost(result.rival.url)]
     : latest ? [shortHost(latest.you_url), shortHost(latest.rival_url)] : ['YOU', 'RIVAL']
   const monthlyLoss = traffic * 0.01 * value
-  const activeDuelName = latest ? shortHost(latest.you_url) + ' / ' + shortHost(latest.rival_url) : 'NO PUBLIC DUEL YET'
+  const activeDuelName = arenaPending ? 'CONNECTING TO PUBLIC SCOREBOARD' : latest ? shortHost(latest.you_url) + ' / ' + shortHost(latest.rival_url) : 'NO PUBLIC DUEL YET'
 
   const planItems = useMemo<PlanItem[]>(() => {
     const source = result || publicPlan
@@ -199,6 +201,7 @@ function App() {
       .then((items) => {
         const matches = Array.isArray(items) ? items : []
         setDuels(matches)
+        setArchiveLoading(false)
         if (matches[0]?.slug) {
           fetch(api + '/api/duels/' + encodeURIComponent(matches[0].slug) + '/', { headers: { Accept: 'application/json' } })
             .then((response) => response.ok ? response.json() as Promise<DuelResult> : null)
@@ -206,7 +209,10 @@ function App() {
             .catch(() => undefined)
         }
       })
-      .catch(() => setDuels([]))
+      .catch(() => {
+        setDuels([])
+        setArchiveLoading(false)
+      })
   }, [])
 
   useEffect(() => {
@@ -358,7 +364,7 @@ function App() {
       </div>
       <div className="hero-arena">
         <div className="arena-overline"><span>01—02 / THE WEIGH-IN</span><span>LIVE / HTTP + PSI</span></div>
-        <Arena youScore={arenaScores[0]} rivalScore={arenaScores[1]} youName={arenaNames[0]} rivalName={arenaNames[1]} activeRound={activeRound} />
+        <Arena youScore={arenaScores[0]} rivalScore={arenaScores[1]} youName={arenaNames[0]} rivalName={arenaNames[1]} activeRound={activeRound} pending={arenaPending} />
         <div className="arena-caption"><span>FEATURED PUBLIC DUEL</span><b>{activeDuelName}</b></div>
       </div>
       <div className="hero-footer"><span>THE PUBLIC SCOREBOARD</span><span>RECENT MATCHES <b>↘</b></span></div>

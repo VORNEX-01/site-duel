@@ -1,0 +1,44 @@
+{
+  "httpStatus": 200,
+  "slug": "IMbnmq4odII",
+  "winner": "RIVAL",
+  "margin": 23,
+  "scores": {
+    "you": 41,
+    "rival": 64
+  },
+  "rounds": {
+    "you": [
+      91,
+      48,
+      29,
+      36,
+      0
+    ],
+    "rival": [
+      94,
+      48,
+      40,
+      36,
+      100
+    ]
+  },
+  "ui": {
+    "heading": "RIVAL WINS.",
+    "tiles": [
+      {
+        "label": "YOU",
+        "score": "41",
+        "site": "example.com"
+      },
+      {
+        "label": "RIVAL",
+        "score": "64",
+        "site": "google.com"
+      }
+    ],
+    "roundRows": 5
+  },
+  "overallScoreMathVerified": true,
+  "consoleErrors": []
+}
