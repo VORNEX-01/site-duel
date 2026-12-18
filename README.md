@@ -144,6 +144,10 @@ This is a baseline HTTP/HTML/header audit, not a full browser crawl or penetrati
 - Retry QA: simulated 502 HTML gateway response followed by 200 JSON; frontend recovers on retry.
 - Screenshots and JSON QA records are under docs/screenshots/.
 
+## Production release status
+
+Commit 72f5c05 is pushed to origin/main and GitHub CI passed. At the last live check, the frontend still served the prior asset bundle; the live API health route returned HTTP 200, but POST /api/jobs/ returned an HTML 404. The new code is tested locally but is not yet confirmed deployed. The authenticated EthioDeploy and Cloudflare CLI accounts do not expose the existing production projects, so the release owner must deploy this commit before claiming live job/CORS/cold-start E2E completion.
+
 ## Deployment
 
 Production frontend: Cloudflare Pages. Production Django API: EthioDeploy. Database: Neon PostgreSQL. The previous Render blueprint is removed because Render is not the live API host.
