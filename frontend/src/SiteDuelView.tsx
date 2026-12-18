@@ -1,5 +1,5 @@
 import { Moon, Sun, ArrowUp } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import type { useSiteDuel } from './hooks/useSiteDuel'
 import type { Audit } from './types'
 import { CropFrame, ScoreTicker, ScoreTile } from './components'
@@ -8,6 +8,13 @@ import { api, roundSpecs, currency, num, shortHost } from './lib'
 type SiteDuelModel = ReturnType<typeof useSiteDuel>
 
 export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
+  const [showBackToTop, setShowBackToTop] = useState(false)
+  useEffect(() => {
+    const updateVisibility = () => setShowBackToTop(window.scrollY > 420)
+    window.addEventListener('scroll', updateVisibility, { passive: true })
+    updateVisibility()
+    return () => window.removeEventListener('scroll', updateVisibility)
+  }, [])
   const { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result,  error, dark, activeRound, duels,  traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, jobTotalChecks, completedChecks, duelProgress, currentCheck, latest, arenaScores, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, paletteOpen, setPaletteOpen, history } = model
   return <main className="app" ref={root}>
     <header className="topbar">
@@ -206,6 +213,6 @@ export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
       <a href="https://github.com/VORNEX-01/site-duel" target="_blank" rel="noreferrer">GITHUB REPOSITORY ↗</a>
       <span className="mono">© VORNEX / 2026</span>
     </footer>
-    <button className="back-to-top" type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><ArrowUp aria-hidden="true" /></button>
+    <button className={"back-to-top"+(showBackToTop ? " is-visible" : "")} type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><ArrowUp aria-hidden="true" /></button>
   </main>
 }

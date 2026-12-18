@@ -223,3 +223,33 @@ html{scroll-padding-top:90px}
  .section-intro>p:not(.eyebrow),.proof-heading>p,.round-card>p,.round-pin>p,.method-strip span,
  .plan-row p,.plan-row small,.evidence-item p,.evidence-item small{font-size:13px}
 }
+
+
+/* Borderless URL fields: clean, tactile, and clearly interactive */
+.duel-form{display:grid;gap:10px}
+.url-field{
+  min-height:66px!important;padding:0 20px!important;gap:14px!important;
+  border:0!important;border-radius:13px!important;
+  background:linear-gradient(115deg,var(--surface-alt),var(--surface))!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 45%,transparent),0 5px 16px rgba(16,28,43,.045);
+  transition:background .22s ease,box-shadow .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)!important;
+}
+.url-field:last-of-type{border:0!important}
+.url-field:focus-within{
+  border:0!important;outline:0!important;background:var(--surface)!important;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ochre-ink) 68%,transparent),0 10px 24px rgba(16,28,43,.09)!important;
+  transform:translateY(-2px)!important;
+}
+.url-field b{font-size:12px!important;letter-spacing:.08em}
+.url-field input{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;font-size:15px!important}
+.url-field input:focus{border:0!important;outline:0!important;box-shadow:none!important}
+.url-field input::placeholder{opacity:.58}
+.remove-third{border:0!important;border-radius:9px;background:var(--surface-alt)!important;width:34px!important;height:34px!important}
+.back-to-top{
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateY(14px) scale(.92);
+ transition:opacity .32s ease,transform .38s cubic-bezier(.2,.8,.2,1),visibility .32s ease,background .2s,color .2s;
+}
+.back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+.back-to-top:focus-visible{outline:3px solid var(--ochre-ink);outline-offset:4px}
+@media(max-width:560px){.url-field{min-height:60px!important;padding-inline:15px!important}.url-field input{font-size:13px!important}}
+@media(prefers-reduced-motion:reduce){.back-to-top{transition:none}.url-field{transition:none!important}}

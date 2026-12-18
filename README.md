@@ -12,14 +12,14 @@
 
 ## The arena
 
-The redesigned landing experience puts two live website concepts face-to-face in a full-viewport competitive stage. Animated browser panels, a scanning signal, and a high-contrast scoreboard make the comparison clear without relying on a generic 3D scene.
+The redesigned landing experience puts two live website concepts face-to-face in a full-viewport competitive stage. Animated browser panels, a scanning signal, and a high-contrast scoreboard make the comparison clear without relying on a generic 3D scene. Borderless URL fields use a soft, tactile focus treatment, while the floating back-to-top control fades in only after the visitor scrolls down.
 
 <table>
   <tr>
     <td colspan="2"><img src="docs/screenshots/landing-desktop.png" alt="Site Duel redesigned desktop arena" width="100%"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/landing-dark.png" alt="Site Duel dark color theme" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/landing-dark.png" alt="Site Duel dark theme with the back-to-top control revealed after scrolling" width="100%"></td>
     <td width="50%"><img src="docs/screenshots/landing-mobile.png" alt="Site Duel responsive mobile experience" width="100%"></td>
   </tr>
 </table>
@@ -34,7 +34,7 @@ The redesigned landing experience puts two live website concepts face-to-face in
 - Supports live job progress through Server-Sent Events, with polling fallback and persisted job state.
 - Includes a public upset leaderboard, opt-in showcase duels, local rematch history, and three-site Triple Threat matches.
 - Exports branded PDF reports, social share cards, and embeddable SVG result badges.
-- Includes light/dark themes, responsive layouts, keyboard shortcuts, and reduced-motion support.
+- Includes light/dark themes, responsive layouts, keyboard shortcuts, reduced-motion support, borderless URL inputs with animated focus states, and a scroll-triggered back-to-top control.
 
 ## How scoring works
 
