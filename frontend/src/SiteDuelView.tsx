@@ -1,21 +1,21 @@
-import { lazy, Suspense } from 'react'
+import { Moon, Sun, ArrowUp } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import type { useSiteDuel } from './hooks/useSiteDuel'
 import type { Audit } from './types'
-import { Arena, CropFrame, ScoreTicker, ScoreTile } from './components'
+import { CropFrame, ScoreTicker, ScoreTile } from './components'
+import DuelHeroVisual from './DuelHeroVisual'
 import { api, roundSpecs, currency, num, shortHost } from './lib'
-const LazyArena3D = lazy(() => import('./Arena3D'))
 type SiteDuelModel = ReturnType<typeof useSiteDuel>
 
 export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
-  const { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result,  error, dark, activeRound, duels,  traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, jobTotalChecks, completedChecks, duelProgress, currentCheck, latest, arenaPending, arenaScores, arenaNames, activeDuelName, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, use3dArena, paletteOpen, setPaletteOpen, history } = model
+  const { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result,  error, dark, activeRound, duels,  traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, jobTotalChecks, completedChecks, duelProgress, currentCheck, latest, arenaScores, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, paletteOpen, setPaletteOpen, history } = model
   return <main className="app" ref={root}>
     <header className="topbar">
       <a className="wordmark" href="#top" aria-label="Site Duel home">SITE<span>DUEL</span><i> / VORNEX</i></a>
       <nav aria-label="Main navigation">
         <a href="#rounds">Rounds</a><a href="#cost">Revenue impact</a><a href="#win-plan">Win plan</a><a href="#proof">Proof</a>
       </nav>
-      <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Toggle color theme"><span>{dark ? 'LIGHT' : 'DARK'}</span><kbd>THEME</kbd><i className="theme-switch" /></button>
+      <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title={dark ? "Light theme" : "Dark theme"}><span className="theme-icon">{dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}</span><span>{dark ? "LIGHT MODE" : "DARK MODE"}</span></button>
     </header>
 
     {paletteOpen && <div className="command-palette-backdrop" onClick={() => setPaletteOpen(false)}><section className="command-palette" role="dialog" aria-modal="true" aria-label="Site Duel command palette" onClick={(event) => event.stopPropagation()}><p className="eyebrow">SITE DUEL / COMMANDS</p><button onClick={() => {setPaletteOpen(false);document.getElementById('top')?.scrollIntoView()}}>Start a duel <kbd>/</kbd></button><button onClick={() => {setPaletteOpen(false);document.getElementById('rounds')?.scrollIntoView()}}>Audit rounds <kbd>Alt+1</kbd></button><button onClick={() => {setPaletteOpen(false);document.getElementById('cost')?.scrollIntoView()}}>Revenue impact <kbd>Alt+2</kbd></button><button onClick={() => {setPaletteOpen(false);document.getElementById('win-plan')?.scrollIntoView()}}>Win Plan <kbd>Alt+3</kbd></button><button onClick={() => {setPaletteOpen(false);document.getElementById('proof')?.scrollIntoView()}}>Public scoreboard <kbd>Alt+4</kbd></button><button onClick={() => {setPaletteOpen(false);toggleTheme()}}>Toggle theme</button><button className="palette-close" onClick={() => setPaletteOpen(false)}>CLOSE / ESC</button></section></div>}
@@ -59,9 +59,7 @@ export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
         </form>
       </div>
       <div className={"hero-arena "+(loading?"is-duel-running":"")}>
-        <div className="arena-overline"><span>01—02 / THE WEIGH-IN</span><span>{loading ? duelProgress+"% / LIVE CHECKS" : "LIVE / HTTP + PSI"}</span></div>
-        {use3dArena ? <Suspense fallback={<Arena youScore={arenaScores[0]} rivalScore={arenaScores[1]} youName={arenaNames[0]} rivalName={arenaNames[1]} activeRound={activeRound} pending={arenaPending} pulse={loading ? completedChecks : 0} />}><LazyArena3D youScore={arenaScores[0]} rivalScore={arenaScores[1]} /></Suspense> : <Arena youScore={arenaScores[0]} rivalScore={arenaScores[1]} youName={arenaNames[0]} rivalName={arenaNames[1]} activeRound={activeRound} pending={arenaPending} pulse={loading ? completedChecks : 0} />}
-        <div className="arena-caption"><span>FEATURED PUBLIC DUEL</span><b>{activeDuelName}</b></div>
+        <DuelHeroVisual youScore={arenaScores[0]} rivalScore={arenaScores[1]} loading={loading} progress={duelProgress} />
       </div>
       <div className="hero-footer"><span>THE PUBLIC SCOREBOARD</span><span>RECENT MATCHES <b>↘</b></span></div>
       <ScoreTicker duels={duels} />
@@ -208,5 +206,6 @@ export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
       <a href="https://github.com/VORNEX-01/site-duel" target="_blank" rel="noreferrer">GITHUB REPOSITORY ↗</a>
       <span className="mono">© VORNEX / 2026</span>
     </footer>
+    <button className="back-to-top" type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><ArrowUp aria-hidden="true" /></button>
   </main>
 }

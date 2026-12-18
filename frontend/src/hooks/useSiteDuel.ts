@@ -3,7 +3,7 @@ import type { FormEvent, PointerEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { Audit, DuelResult, PublicDuel, PlanItem, HistoryEntry } from '../types'
-import { api, fetchJsonWithRetry, roundSpecs, shortHost, clamp, revenueAtRisk, calculateScoreGain } from '../lib'
+import { api, fetchJsonWithRetry, roundSpecs, clamp, revenueAtRisk, calculateScoreGain } from '../lib'
 
 export function useSiteDuel() {
   const root = useRef<HTMLElement>(null)
@@ -28,20 +28,14 @@ export function useSiteDuel() {
   const [traffic, setTraffic] = useState(12000)
   const [value, setValue] = useState(85)
   const [showEvidence, setShowEvidence] = useState(false)
-  const [use3dArena] = useState(() => { try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !window.matchMedia('(max-width: 840px)').matches && Boolean(document.createElement('canvas').getContext('webgl2')) } catch { return false } })
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [history, setHistory] = useState<HistoryEntry[]>(() => { try { return JSON.parse(window.localStorage.getItem('site-duel-history') || '[]') as HistoryEntry[] } catch { return [] } })
 
   const latest = duels[0]
-  const arenaPending = archiveLoading && !latest && !result
   const arenaScores = result
     ? [result.you.score, result.rival.score]
-     : latest ? [latest.you_score, latest.rival_score] : [0, 0]
-  const arenaNames = result
-    ? [shortHost(result.you.url), shortHost(result.rival.url)]
-    : latest ? [shortHost(latest.you_url), shortHost(latest.rival_url)] : ['YOU', 'RIVAL']
+    : latest ? [latest.you_score, latest.rival_score] : [0, 0]
   const monthlyLoss = revenueAtRisk(traffic, value)
-  const activeDuelName = arenaPending ? 'CONNECTING TO PUBLIC SCOREBOARD' : latest ? shortHost(latest.you_url) + ' / ' + shortHost(latest.rival_url) : 'NO PUBLIC DUEL YET'
 
   const planItems = useMemo<PlanItem[]>(() => {
     const source = result || publicPlan
@@ -251,5 +245,5 @@ export function useSiteDuel() {
   const duelProgress = jobTotalChecks > 0 ? Math.min(100, Math.round(completedChecks / jobTotalChecks * 100)) : 0
   const currentCheck = [...jobProgress].reverse().find((item) => item.status === 'running')?.check || 'Waiting for next real check event'
 
-  return { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result, publicPlan, setPublicPlan, error, dark, activeRound, duels, archiveLoading, traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, jobTotalChecks, completedChecks, duelProgress, currentCheck, latest, arenaPending, arenaScores, arenaNames, activeDuelName, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, use3dArena, paletteOpen, setPaletteOpen, history }
+  return { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result, publicPlan, setPublicPlan, error, dark, activeRound, duels, archiveLoading, traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, jobTotalChecks, completedChecks, duelProgress, currentCheck, latest, arenaScores, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, paletteOpen, setPaletteOpen, history }
 }

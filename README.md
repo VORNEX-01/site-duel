@@ -1,9 +1,9 @@
 # Site Duel
 
-**An independent website performance arena.** Put two or three public websites head-to-head, compare real audit evidence, and get a prioritized plan for closing the gap.
+**A competitive website audit arena.** Put two or three public websites head-to-head, compare measurable signals, and turn the gaps into a prioritized action plan.
 
 <p align="center">
-  <a href="https://site-duel.pages.dev"><strong>Open live arena ↗</strong></a>
+  <a href="https://site-duel.pages.dev"><strong>Open the live arena ↗</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/VORNEX-01/site-duel">Source code</a>
   &nbsp;·&nbsp;
@@ -12,13 +12,15 @@
 
 ## The arena
 
+The redesigned landing experience puts two live website concepts face-to-face in a full-viewport competitive stage. Animated browser panels, a scanning signal, and a high-contrast scoreboard make the comparison clear without relying on a generic 3D scene.
+
 <table>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/landing-1440.png" alt="Site Duel desktop landing page" width="100%"></td>
+    <td colspan="2"><img src="docs/screenshots/landing-desktop.png" alt="Site Duel redesigned desktop arena" width="100%"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/landing-1440-dark.png" alt="Site Duel dark theme" width="100%"></td>
-    <td width="50%"><img src="docs/screenshots/landing-375.png" alt="Site Duel mobile layout" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/landing-dark.png" alt="Site Duel dark color theme" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/landing-mobile.png" alt="Site Duel responsive mobile experience" width="100%"></td>
   </tr>
 </table>
 
@@ -32,23 +34,7 @@
 - Supports live job progress through Server-Sent Events, with polling fallback and persisted job state.
 - Includes a public upset leaderboard, opt-in showcase duels, local rematch history, and three-site Triple Threat matches.
 - Exports branded PDF reports, social share cards, and embeddable SVG result badges.
-- Provides light/dark themes, responsive layouts, keyboard shortcuts, and reduced-motion support.
-
-## More screens
-
-| Live weigh-in | Duel result |
-|---|---|
-| <img src="docs/screenshots/weigh-in-desktop.png" alt="Live audit progress" width="100%"> | <img src="docs/screenshots/result-desktop.png" alt="Duel result and score comparison" width="100%"> |
-
-| Evidence drawer | Prioritized Win Plan |
-|---|---|
-| <img src="docs/screenshots/evidence-drawer.png" alt="Evidence details" width="100%"> | <img src="docs/screenshots/win-plan.png" alt="Prioritized remediation plan" width="100%"> |
-
-| Triple Threat | Mobile arena fallback |
-|---|---|
-| <img src="docs/screenshots/triple-threat.png" alt="Three website comparison" width="100%"> | <img src="docs/screenshots/mobile-2d-arena.png" alt="Mobile SVG arena" width="100%"> |
-
-[View the duel animation](docs/screenshots/duel.gif)
+- Includes light/dark themes, responsive layouts, keyboard shortcuts, and reduced-motion support.
 
 ## How scoring works
 
@@ -59,9 +45,10 @@ The Win Plan estimates score gains from the exact rule weights and accounts for 
 ## Tech stack
 
 **Frontend**
-- React, TypeScript, Vite
-- React Three Fiber and drei for the desktop 3D arena
-- GSAP ScrollTrigger, custom SVG, and CSS
+- React 19, TypeScript, Vite
+- CSS-driven motion, responsive layout, and custom interface illustration
+- GSAP ScrollTrigger for section reveals and pinned audit cards
+- Lucide icons
 - Playwright for browser-level QA
 
 **Backend**
@@ -140,16 +127,15 @@ Site Duel is a **baseline HTTP/HTML/header audit**, not a full browser crawl or 
 
 ## Verification
 
-- Backend: Django system checks and **47 passing pytest tests**.
+- Backend: Django system checks and **47 passing pytest tests** (last recorded backend QA).
 - Python lint: Ruff.
 - Frontend: Oxlint, TypeScript, and Vite production build.
 - Browser QA: audit flows, progress events, two- and three-site results, exports, command palette, responsive layouts, and recovery behavior.
-- Recorded viewport checks: 375px, 768px, and 1440px, with no horizontal overflow in the captured QA run.
-- Light and dark theme contrast checks passed in the recorded automated scan.
+- Current redesign browser checks: 1440 × 900 desktop hero viewport, 390px mobile viewport, no horizontal overflow, theme toggle, and no browser runtime errors.
 
 ## Deployment
 
-The backend uses the Nixpacks configuration in `backend/nixpacks.toml`. It installs dependencies with `uv pip`, runs migrations and collects static files during build, then starts Gunicorn.
+The backend uses the Nixpacks configuration in `backend/nixpacks.toml`. It installs dependencies with the configured Python package workflow, runs migrations and collects static files during build, then starts Gunicorn.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment settings and environment configuration.
 

@@ -1,27 +1,33 @@
 # Site Duel — Design System
 
 ## Product
-A precision sporting instrument for real website-vs-website audits. Transparent evidence, round scoring, and a practical rematch plan.
+A competitive audit arena for real website-vs-website comparisons. The interface should feel like a precision sports broadcast crossed with a modern product benchmark: confident, legible, evidence-first.
 
-## Tokens
-- Light background: #ECE8DF; surface: #F5F2EB; ink: #121212; muted: #5E5B52; hairline: ink at 14%.
-- Dark background: #121212; surface: #1A1A19; text: #ECE8DF; hairline: bone at 14%.
-- YOU: champion ochre #C99A2E. RIVAL: vermilion #E5482D. PASS: slate-green #1F3A33. Mist: #BDB8AB.
-- Display: Barlow Condensed 700 uppercase, tight tracking. UI: Geist. All numbers, URLs, scores and metrics: JetBrains Mono with tabular figures.
-- Scale: 12, 14, 16, 20, 28, 44, 72, 120px. Spacing: 8px grid. Radius: 2px; 999px only for status pills. No shadows.
-- Signature: 1px hairlines and small L-shaped crop marks. Icons: custom SVG, 1.5px stroke, 24px grid, square caps.
+## Visual identity
+- Light palette: cool bone #F2F4F1, white surface, deep navy ink #101C2B, restrained slate text.
+- Dark palette: midnight navy #0B1421, elevated navy surfaces, soft white text.
+- YOU: acid lime #C8F169. RIVAL: warm coral #FF705D. Supporting signal: teal-green.
+- Display: Barlow Condensed, bold uppercase, tight tracking. UI: Geist. Numbers, URLs, scores and metrics: JetBrains Mono with tabular figures.
+- Shape language: confident rounded corners for primary surfaces, thin technical borders, clear spacing, high-contrast controls.
+- Icons: Lucide outline icons, consistent 2px stroke.
 
 ## Layout
-- 12-column grid, max-width 1280px, 24px gutters; generous whitespace; left aligned and asymmetric.
-- Hero 100vh: editorial left content, 3D/2D arena right 60%. Sections numbered in uppercase mono.
-- Top bar wordmark/nav/theme/Ctrl+K; scoreboard, audit weigh-in, scorecard, evidence drawer, revenue meter, ranked Win Plan, rematch, action bar.
-- Responsive breakpoints: 375 mobile, 768 tablet, 1440 desktop. Mobile and reduced motion use intentional SVG arena.
+- Desktop max-width 1440px with a full-viewport hero beneath the top bar.
+- Hero composition: editorial duel form on the left; two animated website preview panels facing each other on a dark competitive stage on the right.
+- The hero visual uses CSS motion, interface mockups, scanning beams and a central VS marker — no generic 3D pillars.
+- Supporting sections: five audit rounds, revenue impact model, impact/effort plan, public proof, methodology and footer.
+- Responsive breakpoints: mobile 560px, tablet 900px, desktop 901px+. Mobile stacks the form and visual vertically.
+- A fixed back-to-top control remains available on long pages.
 
 ## Components
-TopBar, Hero, DuelForm, Arena3D, Arena2D, ScoreTicker, RoundSection, RevenueImpactMeter, ImpactEffortPlot, ShowcaseCard, WeighIn, LiveAuditLog, Scoreboard, Scorecard, EvidenceDrawer, PageTabs, LossGauge, WinPlanTable, RematchHistory, ActionBar, TripleThreatPodium, ThemeToggle, CommandPalette, StatusPill, CropMarks, Skeleton, ErrorState, EmptyState, Footer.
+TopBar, ThemeToggle, Hero, DuelForm, DuelHeroVisual, ScoreTicker, RoundSection, RevenueImpactMeter, ImpactEffortPlot, ShowcaseCard, FullScreenWeighIn, LiveAuditLog, Scoreboard, Scorecard, EvidenceDrawer, WinPlanTable, RematchHistory, TripleThreatPodium, CommandPalette, StatusPill, CropMarks, ErrorState, EmptyState, Footer, BackToTop.
 
 ## Motion and accessibility
-Single easing cubic-bezier(0.22,1,0.36,1); micro 150ms, UI 300ms, reveals 600ms, hero max 1200ms; stagger 60ms. Transform/opacity only. Reduced motion means instant changes. 2px focus rings, keyboard-first, WCAG AA, no confetti.
+- Motion communicates comparison and live scanning, not decoration alone.
+- Hero browser panels float independently; the scan beam and VS marker reinforce the head-to-head relationship.
+- Reduced-motion preferences disable continuous animation.
+- Clear focus states, semantic controls, keyboard navigation and readable text sizes.
+- Full-screen weigh-in remains available during a live audit; progress is based on actual completed checks.
 
-## Visual prohibitions
-No cartoon ring, gamer neon, purple/blue gradients, glass, bento, emojis, Lottie, blobs, stock art, centered-everything or generic AI startup aesthetic.
+## Visual direction
+Use midnight navy, bone white, acid lime and coral. Keep the arena cinematic but restrained. Avoid generic 3D podiums, gamer neon, purple gradients, glassmorphism, excessive microcopy, tiny controls and decorative motion that competes with the audit.

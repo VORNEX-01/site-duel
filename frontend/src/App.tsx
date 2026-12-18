@@ -2,7 +2,7 @@ import './App.css'
 import './App.sections.css'
 import './features.css'
 import './weighin.css'
-import './arena3d.css'
+import './redesign.css'
 import { useSiteDuel } from './hooks/useSiteDuel'
 import SiteDuelView from './SiteDuelView'
 
