@@ -285,3 +285,5 @@ html{scroll-padding-top:104px}
 @media(prefers-reduced-motion:reduce){.topbar,.topbar.is-scrolled{animation:none!important;transition:none!important}}
 /* Extend the nav to the viewport edges even inside the centered app shell. */
 .topbar,.topbar.is-scrolled{left:calc(50% - 50vw)!important;right:auto!important;width:100vw!important}
+/* Reserve real space beneath the overlay header so the hero eyebrow is never clipped. */
+@media(min-width:901px){.hero{padding-top:clamp(150px,17vh,170px)!important;padding-bottom:22px!important}.hero-copy{transform:none!important;translate:none!important}}
