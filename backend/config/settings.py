@@ -4,7 +4,9 @@ import dj_database_url
 BASE_DIR=Path(__file__).resolve().parent.parent
 SECRET_KEY=os.getenv('SECRET_KEY','dev-only-site-duel-change-me')
 DEBUG=os.getenv('DEBUG','True').lower()=='true'
-ALLOWED_HOSTS=[x for x in os.getenv('ALLOWED_HOSTS','localhost,127.0.0.1,testserver').split(',') if x]
+ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',') if host.strip()]
+# EthioDeploy health checks use the service's private hostname during staged deployments.
+ALLOWED_HOSTS.extend(['.ethiodeploy.internal', 'site-duel-web-staging', 'site-duel.ethiodeploy.app'])
 INSTALLED_APPS=['django.contrib.admin','django.contrib.auth','django.contrib.contenttypes','django.contrib.sessions','django.contrib.messages','django.contrib.staticfiles','rest_framework','corsheaders','duels']
 MIDDLEWARE=['django.middleware.security.SecurityMiddleware','whitenoise.middleware.WhiteNoiseMiddleware','corsheaders.middleware.CorsMiddleware','django.contrib.sessions.middleware.SessionMiddleware','django.middleware.common.CommonMiddleware','django.middleware.csrf.CsrfViewMiddleware','django.contrib.auth.middleware.AuthenticationMiddleware','django.contrib.messages.middleware.MessageMiddleware','django.middleware.clickjacking.XFrameOptionsMiddleware']
 ROOT_URLCONF='config.urls'
