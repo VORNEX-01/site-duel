@@ -11,5 +11,5 @@ try {
   await page.goto('http://127.0.0.1:4173', { waitUntil: 'domcontentloaded', timeout: 30000 })
   await page.waitForTimeout(2000)
   if (calls !== 2) throw new Error('Expected one retry after transient 503; observed ' + calls + ' requests')
-  console.log(JSON.stringify({ test: 'leaderboard fetch retry on transient 5xx', firstResponse: 503, retryResponse: 200, requests: calls, result: 'PASS' }))
+  console.log(JSON.stringify({ test: 'frontend leaderboard retry on transient 5xx', firstResponse: 503, retryResponse: 200, requests: calls, result: 'PASS' }))
 } finally { await browser.close() }
