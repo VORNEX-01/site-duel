@@ -283,3 +283,5 @@ html{scroll-padding-top:104px}
 @media(min-width:901px){.hero{height:100svh!important;min-height:100svh!important;max-height:none!important;padding-top:clamp(82px,10vh,112px)!important;scroll-margin-top:82px}.hero-copy{transform:translateY(0)!important}}
 @media(max-width:900px){.topbar{position:absolute!important}.topbar.is-scrolled{position:fixed!important}.hero{scroll-margin-top:82px}}
 @media(prefers-reduced-motion:reduce){.topbar,.topbar.is-scrolled{animation:none!important;transition:none!important}}
+/* Extend the nav to the viewport edges even inside the centered app shell. */
+.topbar,.topbar.is-scrolled{left:calc(50% - 50vw)!important;right:auto!important;width:100vw!important}
