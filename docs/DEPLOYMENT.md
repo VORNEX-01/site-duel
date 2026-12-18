@@ -3,10 +3,9 @@ SITE DUEL — DEPLOYMENT HANDOFF (CURRENT PRODUCTION)
 Live frontend: https://site-duel.pages.dev
 Live backend API: https://site-duel.ethiodeploy.xyz
 Live API health: GET https://site-duel.ethiodeploy.xyz/health/ -> HTTP 200 {"status":"ok","service":"site-duel-api"}
-Render endpoint checked: https://site-duel-api.onrender.com/health/ -> HTTP 404 Not Found. Render is not the current live backend host. No render.yaml is kept in this repo.
 
 Release deployment status (checked after commit 72f5c05 was pushed):
-The production frontend still returned the previous bundle, and the production API health endpoint returned HTTP 200 but POST /api/jobs/ returned an HTML 404. This means the new release has NOT been confirmed live yet. The authenticated EthioDeploy CLI account lists only asterloom-27, and the authenticated Cloudflare account has no site-duel Pages project, so this session cannot trigger those existing deployments directly. Do not mark live end-to-end or cold-start QA complete until the correct deployment owner/project is linked and the new release is deployed.
+Latest verified production: EthioDeploy /health/ returns HTTP 200 and the live duel endpoint has completed a real duel. Confirm the current frontend deployment is serving the latest commit after publishing the Cloudflare Pages build.
 
 1) NEON POSTGRESQL
 Project: site-duel-db

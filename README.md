@@ -150,6 +150,6 @@ Commit 72f5c05 is pushed to origin/main and GitHub CI passed. At the last live c
 
 ## Deployment
 
-Production frontend: Cloudflare Pages. Production Django API: EthioDeploy. Database: Neon PostgreSQL. The previous Render blueprint is removed because Render is not the live API host.
+Production frontend: Cloudflare Pages. Production Django API: EthioDeploy. Database: Neon PostgreSQL.
 
 Complete settings and commands: docs/DEPLOYMENT.md.
