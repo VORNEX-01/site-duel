@@ -48,7 +48,7 @@ def get_psi(url):
 def audit(url):
  validate_url(url); start=time.perf_counter(); response,body,final=safe_get(url); elapsed=(time.perf_counter()-start)*1000
  html=body.decode(response.encoding or 'utf-8',errors='replace'); headers={k.lower():v for k,v in response.headers.items()}; findings=[]
- def check(name,passed,evidence,fix,weight=10): findings.append({'name':name,'passed':bool(passed),'severity':'low' if passed else 'high','evidence':str(evidence)[:300],'explanation':name+' check '+('passed.' if passed else 'needs attention.'),'fix':fix,'points':weight if passed else 0})
+ def check(name,passed,evidence,fix,weight=10): findings.append({'name':name,'passed':bool(passed),'severity':'low' if passed else 'high','evidence':str(evidence)[:300],'explanation':name+' check '+('passed.' if passed else 'needs attention.'),'fix':fix,'points':weight if passed else 0,'weight':weight})
  check('HTTPS',final.startswith('https://'),final,'Serve the site over valid HTTPS.',12)
  for h,fix in [('strict-transport-security','Enable HSTS after confirming HTTPS.'),('content-security-policy','Add a restrictive Content-Security-Policy.'),('x-frame-options','Set X-Frame-Options: DENY or SAMEORIGIN.'),('x-content-type-options','Set X-Content-Type-Options: nosniff.'),('referrer-policy','Set a privacy-aware Referrer-Policy.'),('permissions-policy','Restrict browser capabilities with Permissions-Policy.')]:check(h,h in headers,headers.get(h,'MISSING'),fix,5)
  import re
@@ -62,11 +62,18 @@ def audit(url):
  check('Compression',headers.get('content-encoding') in ('gzip','br','deflate'),headers.get('content-encoding','none'),'Enable gzip or Brotli.',6);check('Cache headers','cache-control' in headers,headers.get('cache-control','MISSING'),'Configure browser and CDN cache policy.',6);check('Response size',len(body)<500_000,f'{len(body)} bytes','Reduce transferred HTML and assets.',6)
  check('Response time',elapsed<800,f'{elapsed:.0f} ms','Reduce server processing and network latency.',8);check('TTFB',elapsed<600,f'{elapsed:.0f} ms','Optimize origin response and caching.',8)
  check('Lang attribute',bool(re.search(r'<html[^>]+lang=',html,re.I)),'lang set' if re.search(r'<html[^>]+lang=',html,re.I) else 'MISSING','Declare document language.',4);check('Contact / legal signals',bool(re.search(r'contact|privacy|terms|about',html,re.I)),'text/link signal','Make contact and legal pages discoverable.',3)
- score=min(100,round(sum(f['points'] for f in findings)));rounds=[]
+ rounds=[]
  for category,items in [('Performance',['Response time','TTFB','Compression','Cache headers','Response size']),('SEO',['Page title','Meta description','Canonical','H1 structure','Image alt','Robots.txt','Sitemap','Structured data']),('Security',['HTTPS','strict-transport-security','content-security-policy','x-frame-options','x-content-type-options','referrer-policy','permissions-policy']),('Mobile & Access',['Viewport','Lang attribute']),('Tech & Trust',['Contact / legal signals'])]:
-  fs=[f for f in findings if f['name'] in items];rounds.append({'name':category,'score':round(sum(f['points'] for f in fs)/max(1,len(fs))*10),'findings':fs})
+  fs=[f for f in findings if f['name'] in items]
+  earned=sum(f['points'] for f in fs); possible=sum(f['weight'] for f in fs)
+  rounds.append({'name':category,'score':round(earned/max(1,possible)*100),'findings':fs})
  psi=get_psi(final)
  if psi.get('available'):
   perf=[x.get('scores',{}).get('performance') for x in psi.get('data',{}).values() if x.get('scores',{}).get('performance') is not None]
-  if perf:rounds[0]['psi_performance']=round(sum(perf)/len(perf));rounds[0]['psi_evidence']=psi['data']
- return {'url':url,'final_url':final,'score':score,'rounds':rounds,'findings':findings,'metrics':{'response_ms':round(elapsed),'bytes':len(body),'status':response.status_code},'psi':psi,'partial':True,'note':'Baseline HTML/header audit. Category scores reflect measured checks. PSI is attached only when Google returns it; blocked/unknown checks are not invented.'}
+  if perf:
+   rounds[0]['baseline_score']=rounds[0]['score']
+   rounds[0]['psi_performance']=round(sum(perf)/len(perf))
+   rounds[0]['score']=round((rounds[0]['score']+rounds[0]['psi_performance'])/2)
+   rounds[0]['psi_evidence']=psi['data']
+ score=round(sum(item['score'] for item in rounds)/max(1,len(rounds)))
+ return {'url':url,'final_url':final,'score':score,'rounds':rounds,'findings':findings,'metrics':{'response_ms':round(elapsed),'bytes':len(body),'status':response.status_code},'psi':psi,'partial':True,'note':'Baseline HTTP/HTML and header checks, with PageSpeed performance included when available. Scores are normalized by each check\'s maximum weight; unknown checks are not invented.'}

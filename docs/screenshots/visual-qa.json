@@ -1,0 +1,50 @@
+{
+  "url": "http://127.0.0.1:4173",
+  "viewports": [
+    {
+      "width": 375,
+      "documentWidth": 375,
+      "documentHeight": 5812,
+      "horizontalOverflow": false,
+      "hero": 1100,
+      "arena": 341,
+      "roundGrid": 375
+    },
+    {
+      "width": 768,
+      "documentWidth": 768,
+      "documentHeight": 6008,
+      "horizontalOverflow": false,
+      "hero": 1268,
+      "arena": 640,
+      "roundGrid": 768
+    },
+    {
+      "width": 1440,
+      "documentWidth": 1440,
+      "documentHeight": 4624,
+      "horizontalOverflow": false,
+      "hero": 901,
+      "arena": 604,
+      "roundGrid": 1280
+    }
+  ],
+  "contrast": {
+    "light": {
+      "checkedTextNodes": 156,
+      "checkedPlaceholders": 2,
+      "failures": []
+    },
+    "dark": {
+      "checkedTextNodes": 156,
+      "checkedPlaceholders": 2,
+      "failures": []
+    }
+  },
+  "interactions": {
+    "revenueMeterUpdates": true,
+    "revenueBefore": "$10,200",
+    "revenueAfter": "$85,000",
+    "thirdFighterToggle": true
+  }
+}

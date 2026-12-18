@@ -15,3 +15,6 @@ def test_category_scores_are_bounded_and_evidence_is_present():
  assert all(0<=r['score']<=100 for r in result['rounds'])
  assert all('evidence' in f and 'fix' in f for f in result['findings'])
  assert result['psi']['available'] is False
+ assert all(0 <= item['score'] <= 100 for item in result['rounds'])
+ assert result['score'] == round(sum(item['score'] for item in result['rounds']) / len(result['rounds']))
+ assert all('weight' in finding for finding in result['findings'])
