@@ -1,16 +1,18 @@
-.arena-3d{width:100%;height:clamp(430px,42vw,570px);position:relative;overflow:hidden;background:#10120f;border:1px solid rgba(201,154,46,.3);isolation:isolate}
-.arena-3d:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,transparent 25%,rgba(8,9,8,.3) 80%),linear-gradient(180deg,rgba(12,13,11,.18),transparent 30%,rgba(12,13,11,.4))}
-.arena-3d canvas{display:block;width:100%;height:100%}
-.arena-3d-hint{position:absolute;bottom:17px;left:20px;color:#aaa69a;font:9px 'JetBrains Mono',monospace;letter-spacing:.08em;pointer-events:none;z-index:2}
-.arena-3d-hint i{color:#c99a2e;font-style:normal;padding:0 5px}
-.arena-3d-labels{position:absolute;top:20px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#bdb8ab;font:10px 'JetBrains Mono',monospace;letter-spacing:.08em;pointer-events:none;z-index:2}
-.arena-3d-labels b{display:flex;gap:10px;align-items:center;font-weight:400}
-.arena-3d-labels b strong{font-size:21px;color:#d8ad47;font-weight:600}
+.arena-3d{width:100%;height:clamp(460px,44vw,600px);position:relative;overflow:hidden;background:#0d100d;border:1px solid rgba(201,154,46,.42);isolation:isolate;box-shadow:0 22px 55px rgba(0,0,0,.14)}
+.arena-3d:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 22%,rgba(5,7,5,.22) 66%,rgba(5,7,5,.72) 100%),linear-gradient(180deg,rgba(12,13,11,.1),transparent 35%,rgba(8,9,8,.42))}
+.arena-3d:after{content:'SD / ARENA 01';position:absolute;right:18px;bottom:16px;color:rgba(221,211,184,.36);font:8px 'JetBrains Mono',monospace;letter-spacing:.16em;pointer-events:none;z-index:2}
+.arena-3d canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.arena-3d-hint{position:absolute;bottom:18px;left:20px;color:#aaa69a;font:8px 'JetBrains Mono',monospace;letter-spacing:.1em;pointer-events:none;z-index:2}
+.arena-3d-hint i{color:#d2a43b;font-style:normal;padding:0 6px}
+.arena-3d-labels{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#c6c0b2;font:9px 'JetBrains Mono',monospace;letter-spacing:.1em;pointer-events:none;z-index:2}
+.arena-3d-labels b{display:flex;gap:9px;align-items:center;font-weight:400}
+.arena-3d-labels b strong{font-size:24px;color:#e0b84f;font-weight:600}
 .arena-3d-labels b:last-child strong{color:#f06b53}
-.arena-3d-labels>span{opacity:.55;font-size:8px}
-.arena-live-dot{width:6px;height:6px;border-radius:50%;background:#c99a2e;box-shadow:0 0 10px #c99a2e;display:inline-block}
-.arena-live-dot.rival{background:#e5482d;box-shadow:0 0 10px #e5482d}
-.arena-3d-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;color:#f0ece2;font:800 clamp(24px,3vw,38px)/.85 'Barlow Condensed',sans-serif;letter-spacing:-.04em;opacity:.08}
-.arena-3d-center span{color:#c99a2e}
-.arena-3d-center small{display:block;margin-top:9px;font:8px 'JetBrains Mono',monospace;letter-spacing:.14em;text-align:center}
-@media(max-width:700px){.arena-3d{height:380px}.arena-3d-labels>span{display:none}.arena-3d-labels{font-size:9px}}
+.arena-3d-labels>span{opacity:.58;font-size:8px;letter-spacing:.16em}
+.arena-live-dot{width:6px;height:6px;border-radius:50%;background:#d2a43b;box-shadow:0 0 11px #d2a43b;display:inline-block}
+.arena-live-dot.rival{background:#ef553b;box-shadow:0 0 11px #ef553b}
+.arena-3d-center{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;color:#f0ece2;font:800 clamp(25px,3.2vw,42px)/.85 'Barlow Condensed',sans-serif;letter-spacing:-.04em;opacity:.12;white-space:nowrap;text-shadow:0 2px 24px rgba(0,0,0,.8)}
+.arena-3d-center span{color:#d2a43b}
+.arena-3d-center small{display:block;margin-top:10px;font:7px 'JetBrains Mono',monospace;letter-spacing:.19em;text-align:center;color:#d7cdb5}
+@media(max-width:700px){.arena-3d{height:390px}.arena-3d-labels>span{display:none}.arena-3d-labels{font-size:8px;left:13px;right:13px}.arena-3d-labels b strong{font-size:20px}.arena-3d-hint{left:13px;bottom:14px;font-size:7px}}
+@media(prefers-reduced-motion:reduce){.arena-3d canvas{display:none}.arena-3d{background:radial-gradient(circle at 50% 45%,#29271e,#0d100d 70%)}}
