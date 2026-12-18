@@ -1,4 +1,5 @@
 import socket, ipaddress, time, httpx, os
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 class AuditError(ValueError): pass
 def validate_url(url):
@@ -29,12 +30,20 @@ def safe_get(url):
 def get_psi(url):
  key=os.getenv('PSI_API_KEY')
  if not key:return {'available':False,'reason':'PSI_API_KEY is not configured; Core Web Vitals are unavailable, not estimated.'}
- data={}
- for strategy in ('mobile','desktop'):
+ def fetch_strategy(strategy):
   try:
-   r=httpx.get('https://www.googleapis.com/pagespeedonline/v5/runPagespeed',params={'url':url,'key':key,'strategy':strategy,'category':['performance','accessibility','seo','best-practices']},timeout=50); r.raise_for_status(); j=r.json(); l=j.get('lighthouseResult',{}); audits=l.get('audits',{}); cats=l.get('categories',{})
-   data[strategy]={'scores':{k:round(v.get('score',0)*100) if v.get('score') is not None else None for k,v in cats.items()},'metrics':{name:{'value':audits.get(id,{}).get('displayValue'),'numeric':audits.get(id,{}).get('numericValue'),'unit':audits.get(id,{}).get('numericUnit')} for name,id in [('LCP','largest-contentful-paint'),('CLS','cumulative-layout-shift'),('TBT','total-blocking-time'),('INP','interaction-to-next-paint'),('FCP','first-contentful-paint')]} }
-  except Exception as e:data[strategy]={'error':type(e).__name__+': PSI request failed'}
+   r=httpx.get('https://www.googleapis.com/pagespeedonline/v5/runPagespeed',params={'url':url,'key':key,'strategy':strategy,'category':['performance','accessibility','seo','best-practices']},timeout=httpx.Timeout(28.0,connect=8.0))
+   r.raise_for_status()
+   j=r.json()
+   l=j.get('lighthouseResult',{})
+   audits=l.get('audits',{})
+   cats=l.get('categories',{})
+   result={'scores':{k:round(v.get('score',0)*100) if v.get('score') is not None else None for k,v in cats.items()},'metrics':{name:{'value':audits.get(audit_id,{}).get('displayValue'),'numeric':audits.get(audit_id,{}).get('numericValue'),'unit':audits.get(audit_id,{}).get('numericUnit')} for name,audit_id in [('LCP','largest-contentful-paint'),('CLS','cumulative-layout-shift'),('TBT','total-blocking-time'),('INP','interaction-to-next-paint'),('FCP','first-contentful-paint')]}}
+   return strategy,result
+  except Exception as e:
+   return strategy,{'error':type(e).__name__+': PSI request failed'}
+ with ThreadPoolExecutor(max_workers=2) as pool:
+  data=dict(pool.map(fetch_strategy,('mobile','desktop')))
  return {'available':True,'data':data}
 def audit(url):
  validate_url(url); start=time.perf_counter(); response,body,final=safe_get(url); elapsed=(time.perf_counter()-start)*1000

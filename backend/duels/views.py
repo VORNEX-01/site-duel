@@ -1,4 +1,5 @@
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
@@ -13,12 +14,16 @@ def create_duel(request):
  you=request.data.get('you',''); rival=request.data.get('rival','')
  if not you or not rival:return Response({'detail':'Provide two valid website URLs.'},status=400)
  try:
-  a=audit(you); b=audit(rival)
+  with ThreadPoolExecutor(max_workers=2) as pool:
+   future_you=pool.submit(audit,you)
+   future_rival=pool.submit(audit,rival)
+   a=future_you.result()
+   b=future_rival.result()
  except AuditError as e:return Response({'detail':str(e)},status=400)
  except Exception as e:return Response({'detail':'A site blocked or interrupted the audit. Partial audit unavailable: '+type(e).__name__},status=502)
  winner='YOU' if a['score']>b['score'] else 'RIVAL' if b['score']>a['score'] else 'DRAW'
  slug=secrets.token_urlsafe(8).replace('-','').replace('_','')
- payload={'you':a,'rival':b,'winner':winner,'margin':abs(a['score']-b['score']),'methodology':'Baseline HTTP/HTML and response-header checks. PSI is not currently enabled; scores are partial, not Core Web Vitals.'}
+ payload={'you':a,'rival':b,'winner':winner,'margin':abs(a['score']-b['score']),'methodology':'Scores combine baseline HTTP/HTML and response-header checks with Google PageSpeed Insights data when available. PSI metrics are shown separately from the baseline score.'}
  Duel.objects.create(slug=slug,you_url=you,rival_url=rival,you_score=a['score'],rival_score=b['score'],payload=payload)
  return Response(payload)
 @api_view(['GET'])
