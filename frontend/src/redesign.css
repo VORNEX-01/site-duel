@@ -269,7 +269,7 @@ html{scroll-padding-top:104px}
 .hero{scroll-margin-top:104px}
 @media(min-width:901px){
  .hero{padding-top:26px!important}
- .hero-copy{transform:none!important;translate:0 0}
+ .hero-copy{transform:translateY(-18px)!important;translate:0 0}
 }
 @media(prefers-reduced-motion:no-preference){
  .topbar{animation:header-arrive .55s cubic-bezier(.2,.8,.2,1) both}
