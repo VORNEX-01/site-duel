@@ -253,3 +253,25 @@ html{scroll-padding-top:90px}
 .back-to-top:focus-visible{outline:3px solid var(--ochre-ink);outline-offset:4px}
 @media(max-width:560px){.url-field{min-height:60px!important;padding-inline:15px!important}.url-field input{font-size:13px!important}}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}.url-field{transition:none!important}}
+
+/* Keep the navigation in view without covering the page content. */
+html{scroll-padding-top:104px}
+.topbar{
+ position:sticky!important;top:0;z-index:100;
+ margin-inline:auto;
+ background:color-mix(in srgb,var(--bone) 88%,transparent);
+ -webkit-backdrop-filter:blur(18px) saturate(1.25);
+ backdrop-filter:blur(18px) saturate(1.25);
+ border-bottom:1px solid var(--line);
+ box-shadow:0 8px 28px rgba(10,22,36,.045);
+ transition:background .28s ease,box-shadow .28s ease,border-color .28s ease;
+}
+.hero{scroll-margin-top:104px}
+@media(min-width:901px){
+ .hero{padding-top:26px!important}
+ .hero-copy{transform:none!important;translate:0 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .topbar{animation:header-arrive .55s cubic-bezier(.2,.8,.2,1) both}
+}
+@keyframes header-arrive{from{opacity:.82;translate:0 -7px}to{opacity:1;translate:0 0}}
