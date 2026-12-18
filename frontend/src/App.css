@@ -208,3 +208,22 @@ h1, h2, h3, p { margin-top: 0; }
 .round-card-top { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 8px; letter-spacing: .04em; }
 .round-card h3 { margin: 21px 0 8px; font: 700 27px/.95 'Barlow Condensed', sans-serif; color: var(--ink); }
 .round-card > p { max-width: 500px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+/* Real audit progress */
+.start-button { position: relative; isolation: isolate; overflow: hidden; }
+.start-button:focus-visible { outline: 2px solid var(--ochre-ink); outline-offset: 3px; }
+.start-button-label, .start-button > b { position: relative; z-index: 1; }
+.start-progress-fill { position: absolute; inset: auto auto 0 0; height: 3px; max-width: 100%; background: var(--vermilion); transition: width .16s linear; z-index: 0; }
+.start-button.is-loading { cursor: progress; opacity: 1; background: var(--surface-alt); color: var(--ink); border-color: var(--ochre-ink); }
+.start-button.is-loading > b { color: var(--ink); font-size: 11px; }
+.duel-status-line { display:flex; justify-content:space-between; gap:12px; margin:9px 0 0; color:var(--muted); font-size:9px; letter-spacing:.045em; text-transform:uppercase; min-height:14px; }
+.duel-status-line span:first-child { color:var(--ochre-ink); overflow-wrap:anywhere; }
+.hero.is-duel-running .hero-copy { position:relative; }
+.hero-arena.is-duel-running .arena-meta span:last-child { color:var(--ochre-ink); }
+.arena-slab.is-check-finished { animation: arena-check-pulse .48s ease-out; }
+@keyframes arena-check-pulse { 0% { opacity:.45; filter:brightness(1); } 45% { opacity:1; filter:brightness(1.45); } 100% { opacity:1; filter:brightness(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .start-progress-fill { transition:none; }
+  .arena-slab.is-check-finished { animation:none; }
+  .start-button { transition:none; }
+}

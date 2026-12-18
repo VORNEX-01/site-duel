@@ -6,8 +6,8 @@ export function CropFrame({ children, className = '' }: { children: ReactNode; c
   return <div className={'crop-frame ' + className}><span className="crop crop-tl" /><span className="crop crop-tr" /><span className="crop crop-bl" /><span className="crop crop-br" />{children}</div>
 }
 
-export function Arena({ youScore, rivalScore, youName, rivalName, activeRound, pending }: {
-  youScore: number; rivalScore: number; youName: string; rivalName: string; activeRound: number; pending: boolean
+export function Arena({ youScore, rivalScore, youName, rivalName, activeRound, pending, pulse = 0 }: {
+  youScore: number; rivalScore: number; youName: string; rivalName: string; activeRound: number; pending: boolean; pulse?: number
 }) {
   const youHeight = 72 + (pending ? 0 : youScore * 2.05)
   const rivalHeight = 72 + (pending ? 0 : rivalScore * 2.05)
@@ -16,7 +16,7 @@ export function Arena({ youScore, rivalScore, youName, rivalName, activeRound, p
     return Array.from({ length: 5 }, (_, index) => {
       const y = 420 - ((index + 1) * slabHeight) - (index * 4)
       const opacity = index <= Math.floor((activeRound + 1) / 5 * 4) ? 0.2 + (index * 0.055) : 0.06
-      return <g key={prefix + index} className="arena-slab">
+      return <g key={prefix + index + "-" + pulse} className={"arena-slab " + (pulse > 0 ? "is-check-finished" : "")}>
         <rect x={x} y={y} width="112" height={slabHeight} fill={color} fillOpacity={opacity} stroke={color} strokeWidth="1.2" />
         <path d={'M ' + x + ' ' + y + ' l 12 5 h 88'} fill="none" stroke={color} strokeWidth="1.6" opacity=".9" />
       </g>

@@ -17,6 +17,7 @@ export function useSiteDuel() {
   const [loading, setLoading] = useState(false)
   const [jobProgress, setJobProgress] = useState<{site:string;check:string;round:string;status:string;passed:boolean;evidence:string}[]>([])
   const [jobComplete, setJobComplete] = useState(false)
+  const [jobTotalChecks, setJobTotalChecks] = useState(44)
   const [result, setResult] = useState<DuelResult | null>(() => { try { return JSON.parse(window.localStorage.getItem('site-duel-last-result') || 'null') as DuelResult | null } catch { return null } })
   const [publicPlan, setPublicPlan] = useState<DuelResult | null>(null)
   const [error, setError] = useState('')
@@ -170,6 +171,7 @@ export function useSiteDuel() {
       if (thirdEnabled && third.trim()) body.third = third.trim()
       setJobProgress([])
       setJobComplete(false)
+      setJobTotalChecks((thirdEnabled && third.trim() ? 3 : 2) * 23)
       const job = await fetchJsonWithRetry<{id:string;status:string}>(api + '/api/jobs/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -234,5 +236,9 @@ export function useSiteDuel() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  return { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result, publicPlan, setPublicPlan, error, dark, activeRound, duels, archiveLoading, traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, latest, arenaPending, arenaScores, arenaNames, activeDuelName, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, use3dArena, paletteOpen, setPaletteOpen, history }
+  const completedChecks = jobProgress.filter((item) => item.status === 'complete').length
+  const duelProgress = jobTotalChecks > 0 ? Math.min(100, Math.round(completedChecks / jobTotalChecks * 100)) : 0
+  const currentCheck = [...jobProgress].reverse().find((item) => item.status === 'running')?.check || 'Waiting for next real check event'
+
+  return { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result, publicPlan, setPublicPlan, error, dark, activeRound, duels, archiveLoading, traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, jobTotalChecks, completedChecks, duelProgress, currentCheck, latest, arenaPending, arenaScores, arenaNames, activeDuelName, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, use3dArena, paletteOpen, setPaletteOpen, history }
 }

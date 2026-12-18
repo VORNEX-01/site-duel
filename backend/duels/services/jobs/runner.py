@@ -30,15 +30,22 @@ def run_job(job_id, body):
             with lock:
                 job.refresh_from_db()
                 current = list(job.progress)
-                current.append(
-                    {
-                        "site": side,
-                        "check": event.get("check", "check"),
-                        "round": event.get("round", "audit"),
-                        "status": "complete",
-                        "at": len(current) + 1,
-                    }
-                )
+                entry = {
+                    "site": side,
+                    "check": event.get("check", "check"),
+                    "round": event.get("round", "audit"),
+                    "status": event.get("status", "complete"),
+                    "at": len(current) + 1,
+                }
+                if entry["status"] == "complete":
+                    current = [
+                        item
+                        for item in current
+                        if not (
+                            item.get("site") == side and item.get("status") == "running"
+                        )
+                    ]
+                current.append(entry)
                 job.progress = current
                 job.save(update_fields=["progress", "updated_at"])
 

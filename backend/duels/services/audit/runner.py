@@ -8,6 +8,14 @@ from .psi import get_psi
 
 def audit(url, progress=None):
     validate_url(url)
+    if progress:
+        progress(
+            {
+                "check": "Measuring TLS / fetching response",
+                "round": "Connection",
+                "status": "running",
+            }
+        )
     start = time.perf_counter()
     response, body, final = safe_get(url)
     elapsed = (time.perf_counter() - start) * 1000
@@ -16,6 +24,8 @@ def audit(url, progress=None):
     findings = []
 
     def check(name, passed, evidence, fix, weight=10):
+        if progress:
+            progress({"check": name, "round": "check", "status": "running"})
         findings.append(
             {
                 "name": name,
@@ -213,6 +223,14 @@ def audit(url, progress=None):
         "Make contact and legal pages discoverable.",
         3,
     )
+    if progress:
+        progress(
+            {
+                "check": "Running PageSpeed (mobile + desktop)",
+                "round": "Performance",
+                "status": "running",
+            }
+        )
     psi = get_psi(final)
     rounds, score = score_findings(findings, psi)
     return {

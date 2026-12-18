@@ -8,7 +8,7 @@ const LazyArena3D = lazy(() => import('./Arena3D'))
 type SiteDuelModel = ReturnType<typeof useSiteDuel>
 
 export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
-  const { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result,  error, dark, activeRound, duels,  traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, latest, arenaPending, arenaScores, arenaNames, activeDuelName, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, use3dArena, paletteOpen, setPaletteOpen, history } = model
+  const { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result,  error, dark, activeRound, duels,  traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, jobTotalChecks, completedChecks, duelProgress, currentCheck, latest, arenaPending, arenaScores, arenaNames, activeDuelName, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, use3dArena, paletteOpen, setPaletteOpen, history } = model
   return <main className="app" ref={root}>
     <header className="topbar">
       <a className="wordmark" href="#top" aria-label="Site Duel home">SITE<span>DUEL</span><i> / VORNEX</i></a>
@@ -21,7 +21,7 @@ export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
     {paletteOpen && <div className="command-palette-backdrop" onClick={() => setPaletteOpen(false)}><section className="command-palette" role="dialog" aria-modal="true" aria-label="Site Duel command palette" onClick={(event) => event.stopPropagation()}><p className="eyebrow">SITE DUEL / COMMANDS</p><button onClick={() => {setPaletteOpen(false);document.getElementById('top')?.scrollIntoView()}}>Start a duel <kbd>/</kbd></button><button onClick={() => {setPaletteOpen(false);document.getElementById('rounds')?.scrollIntoView()}}>Audit rounds <kbd>Alt+1</kbd></button><button onClick={() => {setPaletteOpen(false);document.getElementById('cost')?.scrollIntoView()}}>Revenue impact <kbd>Alt+2</kbd></button><button onClick={() => {setPaletteOpen(false);document.getElementById('win-plan')?.scrollIntoView()}}>Win Plan <kbd>Alt+3</kbd></button><button onClick={() => {setPaletteOpen(false);document.getElementById('proof')?.scrollIntoView()}}>Public scoreboard <kbd>Alt+4</kbd></button><button onClick={() => {setPaletteOpen(false);toggleTheme()}}>Toggle theme</button><button className="palette-close" onClick={() => setPaletteOpen(false)}>CLOSE / ESC</button></section></div>}
 
     {loading && <div className={'weighin-overlay '+(jobComplete?'is-complete':'')} role="status" aria-live="polite">
-      <div className="weighin-top"><b>SITE DUEL / LIVE WEIGH-IN</b><span className="mono">{jobProgress.length.toString().padStart(3,'0')} REAL CHECKS COMPLETE</span></div>
+      <div className="weighin-top"><b>SITE DUEL / LIVE WEIGH-IN</b><span className="mono">{completedChecks.toString().padStart(3,'0')} / {jobTotalChecks} REAL CHECKS COMPLETE</span></div>
       <div className="weighin-sides">
         {(['YOU','RIVAL'] as const).map((side) => <section className={'weighin-side '+side.toLowerCase()} key={side}>
           <h2>{side}</h2><code>{side === 'YOU' ? you : rival}</code>
@@ -32,11 +32,11 @@ export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
           })}</div>
         </section>)}
       </div>
-      <div className="weighin-log mono">{jobProgress.slice(-5).map((item,index)=><p key={item.site+item.check+index}><b>{item.site}</b> / {item.round} / {item.check} <span>{item.passed?'PASS':'FLAG'}</span> <small>{item.evidence}</small></p>)}<p className="weighin-current">AUDIT RUNNING — WAITING FOR REAL CHECK RESULTS…</p></div>
+      <div className="weighin-log mono">{jobProgress.filter((item)=>item.status==='complete').slice(-5).map((item,index)=><p key={item.site+item.check+index}><b>{item.site}</b> / {item.round} / {item.check} <span>{item.passed?'PASS':'FLAG'}</span> <small>{item.evidence}</small></p>)}<p className="weighin-current">AUDIT RUNNING — WAITING FOR REAL CHECK RESULTS…</p></div>
       <div className="weighin-sweep" />
     </div>}
 
-    <section className="hero section-shell" id="top">
+    <section className={'hero section-shell '+(loading?'is-duel-running':'')} id="top">
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" />INDEPENDENT WEBSITE PERFORMANCE ARENA <b>/ 001</b></p>
         <h1>YOUR SITE.<br />THEIR SITE.<br />ONE <em>WINNER.</em></h1>
@@ -46,9 +46,11 @@ export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
           <label className="url-field"><span className="fighter-chip rival-chip" /> <b>RIVAL</b><input aria-label="Rival website URL" type="url" value={rival} onChange={(event) => setRival(event.target.value)} required placeholder="https://their-site.com" /></label>
           {thirdEnabled && <label className="url-field third-field"><span className="fighter-chip third-chip" /><b>THIRD</b><input aria-label="Third website URL" type="url" value={third} onChange={(event) => setThird(event.target.value)} required placeholder="https://third-site.com" /><button type="button" className="remove-third" onClick={() => { setThirdEnabled(false); setThird('') }} aria-label="Remove third fighter">×</button></label>}
           <div className="form-actions">
-            <button ref={startButton} className="start-button" type="submit" disabled={loading} onPointerMove={magneticMove} onPointerLeave={magneticReset}>
-              <span>{loading ? 'AUDIT IN PROGRESS…' : 'START DUEL'}</span><b>↗</b>
+            <button ref={startButton} className={'start-button '+(loading?'is-loading':'')} type="submit" disabled={loading} aria-busy={loading} onPointerMove={magneticMove} onPointerLeave={magneticReset}>
+              {loading && <i className="start-progress-fill" style={{width:duelProgress+'%'}} aria-hidden="true" />}
+              <span className="start-button-label">{loading ? 'AUDIT / '+duelProgress+'%' : 'START DUEL'}</span><b>{loading ? completedChecks.toString().padStart(2,'0')+'/'+jobTotalChecks : '↗'}</b>
             </button>
+            {loading && <div className="duel-status-line mono" role="status" aria-live="polite"><span>{currentCheck}</span><span>{completedChecks}/{jobTotalChecks} CHECKS</span></div>}
             <button type="button" className="third-link" onClick={() => setThirdEnabled((current) => !current)}>{thirdEnabled ? '− REMOVE THIRD FIGHTER' : '+ ADD A THIRD FIGHTER'}</button>
           </div>
           {error && <p className="error-message" role="alert">{error}</p>}
@@ -56,9 +58,9 @@ export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
           <p className="form-note">NO SIGNUP. NO FABRICATED SCORES. BLOCKED SITES ARE FLAGGED, NOT GUESSED.</p>
         </form>
       </div>
-      <div className="hero-arena">
-        <div className="arena-overline"><span>01—02 / THE WEIGH-IN</span><span>LIVE / HTTP + PSI</span></div>
-        {use3dArena ? <Suspense fallback={<Arena youScore={arenaScores[0]} rivalScore={arenaScores[1]} youName={arenaNames[0]} rivalName={arenaNames[1]} activeRound={activeRound} pending={arenaPending} />}><LazyArena3D youScore={arenaScores[0]} rivalScore={arenaScores[1]} /></Suspense> : <Arena youScore={arenaScores[0]} rivalScore={arenaScores[1]} youName={arenaNames[0]} rivalName={arenaNames[1]} activeRound={activeRound} pending={arenaPending} />}
+      <div className={"hero-arena "+(loading?"is-duel-running":"")}>
+        <div className="arena-overline"><span>01—02 / THE WEIGH-IN</span><span>{loading ? duelProgress+"% / LIVE CHECKS" : "LIVE / HTTP + PSI"}</span></div>
+        {use3dArena ? <Suspense fallback={<Arena youScore={arenaScores[0]} rivalScore={arenaScores[1]} youName={arenaNames[0]} rivalName={arenaNames[1]} activeRound={activeRound} pending={arenaPending} pulse={loading ? completedChecks : 0} />}><LazyArena3D youScore={arenaScores[0]} rivalScore={arenaScores[1]} /></Suspense> : <Arena youScore={arenaScores[0]} rivalScore={arenaScores[1]} youName={arenaNames[0]} rivalName={arenaNames[1]} activeRound={activeRound} pending={arenaPending} pulse={loading ? completedChecks : 0} />}
         <div className="arena-caption"><span>FEATURED PUBLIC DUEL</span><b>{activeDuelName}</b></div>
       </div>
       <div className="hero-footer"><span>THE PUBLIC SCOREBOARD</span><span>RECENT MATCHES <b>↘</b></span></div>
