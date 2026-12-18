@@ -9,15 +9,19 @@ type SiteDuelModel = ReturnType<typeof useSiteDuel>
 
 export default function SiteDuelView({ model }: { model: SiteDuelModel }) {
   const [showBackToTop, setShowBackToTop] = useState(false)
+  const [headerFixed, setHeaderFixed] = useState(false)
   useEffect(() => {
-    const updateVisibility = () => setShowBackToTop(window.scrollY > 420)
+    const updateVisibility = () => {
+      setShowBackToTop(window.scrollY > 420)
+      setHeaderFixed(window.scrollY > 48)
+    }
     window.addEventListener('scroll', updateVisibility, { passive: true })
     updateVisibility()
     return () => window.removeEventListener('scroll', updateVisibility)
   }, [])
   const { root, startButton, resultAnchor, you, setYou, rival, setRival, third, setThird, thirdEnabled, setThirdEnabled, loading, result,  error, dark, activeRound, duels,  traffic, setTraffic, value, setValue, showEvidence, setShowEvidence, publicOptIn, setPublicOptIn, jobProgress, jobComplete, jobTotalChecks, completedChecks, duelProgress, currentCheck, latest, arenaScores, planItems, monthlyLoss, runDuel, toggleTheme, magneticMove, magneticReset, evidenceAudits, useRematch, paletteOpen, setPaletteOpen, history } = model
   return <main className="app" ref={root}>
-    <header className="topbar">
+    <header className={"topbar " + (headerFixed ? "is-scrolled" : "")}>
       <a className="wordmark" href="#top" aria-label="Site Duel home">SITE<span>DUEL</span><i> / VORNEX</i></a>
       <nav aria-label="Main navigation">
         <a href="#rounds">Rounds</a><a href="#cost">Revenue impact</a><a href="#win-plan">Win plan</a><a href="#proof">Proof</a>

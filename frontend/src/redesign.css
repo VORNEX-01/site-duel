@@ -275,3 +275,11 @@ html{scroll-padding-top:104px}
  .topbar{animation:header-arrive .55s cubic-bezier(.2,.8,.2,1) both}
 }
 @keyframes header-arrive{from{opacity:.82;translate:0 -7px}to{opacity:1;translate:0 0}}
+
+/* Edge-to-edge overlay navigation that docks smoothly after scrolling. */
+.topbar{position:absolute!important;inset:0 0 auto!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;z-index:200;background:color-mix(in srgb,var(--bone) 70%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.12);backdrop-filter:blur(10px) saturate(1.12);border-bottom:1px solid transparent;box-shadow:none;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.topbar.is-scrolled{position:fixed!important;inset:0 0 auto!important;width:100%!important;max-width:none!important;margin:0!important;background:color-mix(in srgb,var(--bone) 90%,transparent);border-bottom-color:var(--line);box-shadow:0 10px 32px rgba(10,22,36,.1);animation:header-dock .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes header-dock{from{transform:translateY(-12px);opacity:.82}to{transform:translateY(0);opacity:1}}
+@media(min-width:901px){.hero{height:100svh!important;min-height:100svh!important;max-height:none!important;padding-top:clamp(82px,10vh,112px)!important;scroll-margin-top:82px}.hero-copy{transform:translateY(0)!important}}
+@media(max-width:900px){.topbar{position:absolute!important}.topbar.is-scrolled{position:fixed!important}.hero{scroll-margin-top:82px}}
+@media(prefers-reduced-motion:reduce){.topbar,.topbar.is-scrolled{animation:none!important;transition:none!important}}
