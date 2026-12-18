@@ -1,8 +1,11 @@
 [phases.setup]
-nixPkgs = ["python312", "python312Packages.pip"]
+nixPkgs = ["python312", "uv"]
 
 [phases.install]
-cmds = ["python -m pip install -r requirements.txt"]
+cmds = ["uv pip install --system -r requirements.txt"]
+
+[phases.build]
+cmds = ["python manage.py migrate", "python manage.py collectstatic --noinput"]
 
 [start]
-cmd = "python manage.py migrate && python manage.py seed_demo && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --config config/gunicorn.conf.py --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --keep-alive 75"
+cmd = "gunicorn config.wsgi:application --config config/gunicorn.conf.py --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --keep-alive 75"
