@@ -106,7 +106,7 @@ The revenue meter is an illustrative scenario based on a one-percentage-point co
 
 ## Verification
 
-- Backend: Django system check and 11 pytest tests.
+- Backend: Django system check and 12 pytest tests.
 - Frontend: `npm run build`.
 - Browser QA: Playwright screenshots at 375px, 768px, and 1440px.
 - Contrast QA: WCAG AA text contrast checked in light and dark themes, including visible input placeholders.

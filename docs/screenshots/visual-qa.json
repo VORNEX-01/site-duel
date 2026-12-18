@@ -4,41 +4,41 @@
     {
       "width": 375,
       "documentWidth": 375,
-      "documentHeight": 6465,
+      "documentHeight": 6626,
       "horizontalOverflow": false,
       "hero": 1116,
       "arena": 341,
       "roundGrid": 375,
       "publicTickerItems": 6,
       "showcaseCards": 3,
-      "winPlanRows": 6,
-      "impactPlotPoints": 6
+      "winPlanRows": 8,
+      "impactPlotPoints": 8
     },
     {
       "width": 768,
       "documentWidth": 768,
-      "documentHeight": 6677,
+      "documentHeight": 6847,
       "horizontalOverflow": false,
       "hero": 1274,
       "arena": 640,
       "roundGrid": 768,
       "publicTickerItems": 6,
       "showcaseCards": 3,
-      "winPlanRows": 6,
-      "impactPlotPoints": 6
+      "winPlanRows": 8,
+      "impactPlotPoints": 8
     },
     {
       "width": 1440,
       "documentWidth": 1440,
-      "documentHeight": 5143,
+      "documentHeight": 5129,
       "horizontalOverflow": false,
-      "hero": 903,
+      "hero": 820,
       "arena": 604,
       "roundGrid": 1280,
       "publicTickerItems": 6,
       "showcaseCards": 3,
-      "winPlanRows": 6,
-      "impactPlotPoints": 6
+      "winPlanRows": 8,
+      "impactPlotPoints": 8
     }
   ],
   "contrast": {
